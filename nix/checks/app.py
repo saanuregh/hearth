@@ -80,18 +80,24 @@ async def goes_back_page_by_page(phone):
 
 async def says_when_a_touch_is_lost(phone):
     await phone.open()
-    home = await phone.look()
+    # "Not done" leaves this part as it is, "No connection" empties it.
+    above_the_message = 180
+    home = await phone.look(above_the_message)
     phone.demo.process.send_signal(signal.SIGSTOP)
-    await phone.tap(OFF)
+    async with phone.page.expect_event(
+        "requestfailed", lambda r: r.method == "POST", timeout=30_000
+    ):
+        await phone.tap(OFF)
 
     async def said():
-        return not same(await phone.look(), home)
+        return not same(await phone.look(above_the_message), home)
 
-    await until("a touch that did not arrive ends in No connection", said, 14)
+    # Counted from the request's end, which a slow machine reaches late.
+    await until("a touch that did not arrive ends in No connection", said, 5)
     phone.demo.process.send_signal(signal.SIGCONT)
 
     async def back():
-        return same(await phone.look(), home)
+        return same(await phone.look(above_the_message), home)
 
     await until("and the home comes back", back, 12)
 

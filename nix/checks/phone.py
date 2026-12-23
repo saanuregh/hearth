@@ -106,11 +106,11 @@ class Phone:
                 return False
             raise
 
-    async def look(self):
+    async def look(self, height=260):
         """The part of the first screen that changes with the page and the connection, without the lamps and the watts,
         which change by themselves."""
         return await self.page.screenshot(
-            clip={"x": 0, "y": 40, "width": 360, "height": 260}
+            clip={"x": 0, "y": 40, "width": 360, "height": height}
         )
 
     async def tap(self, at):
