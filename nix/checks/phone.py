@@ -126,7 +126,8 @@ class Phone:
         )
 
 
-async def until(what, true, within=10):
+async def until(what, true, within=30):
+    """A case about speed gives its own limit; the usual one only ends a wait for what never comes."""
     async with asyncio.timeout(within) as limit:
         try:
             while not await true():

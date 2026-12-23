@@ -549,7 +549,8 @@ async def run(browser, few, case, device):
 
 
 async def main():
-    few = asyncio.Semaphore(6)  # software drawing keeps a processor busy
+    # Software drawing keeps a processor busy, and a crowded machine misses the limits.
+    few = asyncio.Semaphore(min(6, max(1, os.process_cpu_count() // 2)))
     async with async_playwright() as p:
         browser = await p.chromium.launch(
             executable_path=os.environ["CHROMIUM"],
