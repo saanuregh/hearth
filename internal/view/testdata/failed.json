@@ -1,0 +1,641 @@
+{
+ "run": "sample",
+ "rev": 1,
+ "build": "",
+ "now": "2026-12-23T19:42:00+07:00",
+ "offset": 25200,
+ "night": true,
+ "sky": {
+  "kind": "clear",
+  "moon": 1,
+  "temp": "21°",
+  "word": "Clear"
+ },
+ "lines": [
+  {
+   "left": "Wed 23 Dec",
+   "right": "No rain, low 17°",
+   "opens": "weather"
+  },
+  {
+   "left": "8:30 PM",
+   "right": "Dinner",
+   "opens": "day",
+   "date": "2026-12-23"
+  },
+  {
+   "left": "Tomorrow",
+   "right": "Dentist",
+   "end": "9:00 AM",
+   "opens": "day",
+   "date": "2026-12-24"
+  }
+ ],
+ "numbers": [
+  {
+   "value": "26.5°",
+   "label": "Room, 62%",
+   "name": "Room",
+   "opens": "room"
+  },
+  {
+   "value": "5",
+   "label": "Clean air",
+   "name": "Air",
+   "opens": "room"
+  },
+  {
+   "value": "679 W",
+   "label": "Power",
+   "name": "Power",
+   "opens": "power"
+  }
+ ],
+ "music": {
+  "id": "spotify",
+  "service": "Spotify",
+  "account": "spotify",
+  "state": "playing",
+  "title": "Night Drive",
+  "text": "Sample Artist",
+  "album": "Sample Album",
+  "art": "b98f4568c7f1e1ea37b76853",
+  "playing": true,
+  "position": 92,
+  "length": 242,
+  "at": "2026-12-23T19:42:00+07:00",
+  "volume": 40,
+  "devices": [
+   {
+    "id": "a",
+    "name": "Speaker",
+    "on": true
+   },
+   {
+    "id": "b",
+    "name": "PC"
+   }
+  ]
+ },
+ "rows": [
+  {
+   "id": "light-main",
+   "name": "Main",
+   "text": "45%",
+   "warn": "Still 45%",
+   "dims": true,
+   "on": true,
+   "level": 45,
+   "glow": [
+    {
+     "color": "#ffab5b",
+     "share": 45
+    }
+   ],
+   "opens": "light/light-main"
+  },
+  {
+   "id": "mood",
+   "name": "Mood",
+   "text": "60%",
+   "dims": true,
+   "on": true,
+   "level": 60,
+   "glow": [
+    {
+     "color": "#fe825c",
+     "share": 60
+    },
+    {
+     "color": "#d58ceb",
+     "share": 40
+    }
+   ],
+   "opens": "light/mood"
+  }
+ ],
+ "moods": [
+  {
+   "id": "work",
+   "name": "Work",
+   "lamps": [
+    {
+     "level": 90,
+     "glow": [
+      {
+       "color": "#ffe2bd",
+       "share": 90
+      }
+     ]
+    },
+    {
+     "level": 40,
+     "glow": [
+      {
+       "color": "#ffcc96",
+       "share": 40
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "evening",
+   "name": "Evening",
+   "on": true,
+   "lamps": [
+    {
+     "level": 45,
+     "glow": [
+      {
+       "color": "#ffab5b",
+       "share": 45
+      }
+     ]
+    },
+    {
+     "level": 60,
+     "glow": [
+      {
+       "color": "#fe825c",
+       "share": 60
+      },
+      {
+       "color": "#d58ceb",
+       "share": 40
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "film",
+   "name": "Film",
+   "lamps": [
+    {},
+    {
+     "level": 20,
+     "glow": [
+      {
+       "color": "#a29dff",
+       "share": 20
+      },
+      {
+       "color": "#a29dff",
+       "share": 15
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "off": {
+  "id": "off",
+  "name": "Off",
+  "lamps": [
+   {},
+   {}
+  ]
+ },
+ "light": {
+  "light-main": {
+   "name": "Main",
+   "lamps": [
+    {
+     "id": "light-main",
+     "name": "Main",
+     "text": "45%",
+     "warn": "Still 45%",
+     "dims": true,
+     "on": true,
+     "level": 45,
+     "glow": [
+      {
+       "color": "#ffab5b",
+       "share": 45
+      }
+     ]
+    }
+   ],
+   "pins": [
+    {
+     "id": "light-main",
+     "letter": "M",
+     "color": "#ffab5b",
+     "white": true,
+     "x": 0.12
+    }
+   ],
+   "field": [
+    "light-main"
+   ],
+   "strip": [
+    "light-main"
+   ],
+   "history": "chart/light-main.on"
+  },
+  "light-mood-bar": {
+   "name": "Bar",
+   "alone": true,
+   "lamps": [
+    {
+     "id": "light-mood-bar",
+     "name": "Bar",
+     "text": "60%",
+     "dims": true,
+     "on": true,
+     "level": 60,
+     "glow": [
+      {
+       "color": "#fe825c",
+       "share": 60
+      }
+     ]
+    }
+   ],
+   "pins": [
+    {
+     "id": "light-mood-bar",
+     "letter": "B",
+     "color": "#fe825c",
+     "x": 1,
+     "y": 0.111
+    }
+   ],
+   "field": [
+    "light-mood-bar"
+   ],
+   "strip": [
+    "light-mood-bar"
+   ],
+   "history": "chart/light-mood-bar.on"
+  },
+  "light-mood-neon": {
+   "name": "Neon",
+   "alone": true,
+   "lamps": [
+    {
+     "id": "light-mood-neon",
+     "name": "Neon",
+     "text": "40%",
+     "dims": true,
+     "on": true,
+     "level": 40,
+     "glow": [
+      {
+       "color": "#d58ceb",
+       "share": 40
+      }
+     ]
+    }
+   ],
+   "pins": [
+    {
+     "id": "light-mood-neon",
+     "letter": "N",
+     "color": "#d58ceb",
+     "x": 0.938,
+     "y": 0.889
+    }
+   ],
+   "field": [
+    "light-mood-neon"
+   ],
+   "strip": [
+    "light-mood-neon"
+   ],
+   "history": "chart/light-mood-neon.on"
+  },
+  "mood": {
+   "name": "Mood",
+   "lamps": [
+    {
+     "id": "light-mood-bar",
+     "name": "Bar",
+     "text": "60%",
+     "dims": true,
+     "on": true,
+     "level": 60,
+     "glow": [
+      {
+       "color": "#fe825c",
+       "share": 60
+      }
+     ]
+    },
+    {
+     "id": "light-mood-neon",
+     "name": "Neon",
+     "text": "40%",
+     "dims": true,
+     "on": true,
+     "level": 40,
+     "glow": [
+      {
+       "color": "#d58ceb",
+       "share": 40
+      }
+     ]
+    }
+   ],
+   "pins": [
+    {
+     "id": "light-mood-bar",
+     "letter": "B",
+     "color": "#fe825c",
+     "x": 1,
+     "y": 0.111
+    },
+    {
+     "id": "light-mood-neon",
+     "letter": "N",
+     "color": "#d58ceb",
+     "x": 0.938,
+     "y": 0.889
+    }
+   ],
+   "field": [
+    "light-mood-bar",
+    "light-mood-neon"
+   ],
+   "strip": [
+    "light-mood-bar",
+    "light-mood-neon"
+   ]
+  }
+ },
+ "devices": [
+  {
+   "things": [
+    {
+     "id": "light-mood-bar",
+     "name": "Bar",
+     "text": "60%",
+     "switch": true,
+     "on": true,
+     "opens": "light/light-mood-bar"
+    },
+    {
+     "id": "light-main",
+     "name": "Main",
+     "text": "Still 45%",
+     "fault": true,
+     "switch": true,
+     "on": true,
+     "opens": "light/light-main"
+    },
+    {
+     "id": "light-mood-neon",
+     "name": "Neon",
+     "text": "40%",
+     "switch": true,
+     "on": true,
+     "opens": "light/light-mood-neon"
+    },
+    {
+     "id": "power-accessories-1",
+     "name": "Accessories 1",
+     "text": "154 W",
+     "switch": true,
+     "locked": true,
+     "on": true,
+     "opens": "chart/power-accessories-1.power"
+    },
+    {
+     "id": "power-accessories-2",
+     "name": "Accessories 2",
+     "text": "0 W",
+     "switch": true,
+     "confirm": "What it feeds goes off",
+     "on": true,
+     "opens": "chart/power-accessories-2.power"
+    },
+    {
+     "id": "power-pc",
+     "name": "PC",
+     "text": "525 W",
+     "switch": true,
+     "confirm": "Unsaved work is lost",
+     "on": true,
+     "opens": "chart/power-pc.power"
+    },
+    {
+     "id": "purifier",
+     "name": "Purifier",
+     "text": "Auto",
+     "switch": true,
+     "on": true,
+     "opens": "room"
+    }
+   ]
+  }
+ ],
+ "room": {
+  "title": "Room",
+  "graphs": [
+   {
+    "value": "26.5°",
+    "name": "Temperature",
+    "opens": "chart/purifier.temperature"
+   },
+   {
+    "value": "62%",
+    "name": "Humidity",
+    "opens": "chart/purifier.humidity"
+   },
+   {
+    "value": "5",
+    "name": "Dust, µg/m³",
+    "opens": "chart/purifier.pm25"
+   }
+  ],
+  "things": [
+   {
+    "id": "purifier",
+    "name": "Purifier",
+    "text": "Filter 82% left",
+    "on": true,
+    "choices": [
+     {
+      "name": "Quiet",
+      "mode": "quiet"
+     },
+     {
+      "name": "Auto",
+      "mode": "auto",
+      "on": true
+     },
+     {
+      "name": "Fast",
+      "mode": "fast"
+     },
+     {
+      "name": "Off"
+     }
+    ]
+   }
+  ]
+ },
+ "power": {
+  "now": "679 W",
+  "today": "0.58",
+  "month": "86.7",
+  "shares": [
+   525,
+   154,
+   0
+  ],
+  "plugs": [
+   {
+    "id": "power-pc",
+    "name": "PC",
+    "energy": "0.44 today, 65.5 month",
+    "watts": "525 W",
+    "confirm": "Unsaved work is lost",
+    "on": true,
+    "opens": "chart/power-pc.power"
+   },
+   {
+    "id": "power-accessories-1",
+    "name": "Accessories 1",
+    "energy": "0.14 today, 20.3 month",
+    "watts": "154 W",
+    "locked": "Router, always on",
+    "on": true,
+    "opens": "chart/power-accessories-1.power"
+   },
+   {
+    "id": "power-accessories-2",
+    "name": "Accessories 2",
+    "energy": "0.01 today, 0.95 month",
+    "watts": "0 W",
+    "confirm": "What it feeds goes off",
+    "on": true,
+    "opens": "chart/power-accessories-2.power"
+   }
+  ]
+ },
+ "day": {
+  "tasksID": "tasks",
+  "items": [
+   {
+    "date": "2026-12-23",
+    "when": "Today",
+    "title": "Dinner",
+    "end": "8:30 PM"
+   },
+   {
+    "date": "2026-12-24",
+    "when": "Tomorrow",
+    "title": "Dentist",
+    "end": "9:00 AM"
+   },
+   {
+    "date": "2026-12-30",
+    "when": "Wed 30",
+    "title": "Rent due"
+   },
+   {
+    "date": "2026-12-31",
+    "when": "Thu 31",
+    "title": "Year end party",
+    "end": "8:00 PM"
+   },
+   {
+    "title": "Buy a purifier filter",
+    "taskID": "t1"
+   }
+  ]
+ },
+ "weather": {
+  "temp": "21°",
+  "word": "Clear",
+  "range": "17° to 26° today",
+  "rain": "No rain",
+  "hours": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "marks": [
+   {
+    "hour": 0,
+    "text": "now"
+   },
+   {
+    "hour": 5,
+    "text": "midnight"
+   },
+   {
+    "hour": 9,
+    "text": "4 AM"
+   }
+  ],
+  "days": [
+   {
+    "name": "Today",
+    "rain": "dry",
+    "low": "17°",
+    "high": "26°",
+    "from": 0,
+    "to": 1
+   },
+   {
+    "name": "Thu",
+    "rain": "dry",
+    "low": "17°",
+    "high": "26°",
+    "from": 0,
+    "to": 1
+   },
+   {
+    "name": "Fri",
+    "rain": "10%",
+    "low": "18°",
+    "high": "25°",
+    "from": 0.111,
+    "to": 0.889
+   },
+   {
+    "name": "Sat",
+    "rain": "dry",
+    "low": "18°",
+    "high": "26°",
+    "from": 0.111,
+    "to": 1
+   },
+   {
+    "name": "Sun",
+    "rain": "dry",
+    "low": "19°",
+    "high": "26°",
+    "from": 0.222,
+    "to": 1
+   }
+  ],
+  "opens": "chart/weather.temperature"
+ },
+ "accounts": [
+  {
+   "id": "google",
+   "name": "Google",
+   "text": "Signed in.",
+   "signedIn": true
+  },
+  {
+   "id": "spotify",
+   "name": "Spotify",
+   "text": "Signed in until 1 May 2027.",
+   "signedIn": true
+  }
+ ]
+}

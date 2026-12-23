@@ -1,0 +1,145 @@
+# A home of three rooms, with a screen of its own for a panel in the bedroom. Every name, address and id here is invented.
+# Try it with `hearth demo --situation rooms`.
+
+[home]
+timezone = "Europe/Berlin"
+location = [52.52, 13.40]
+
+[rooms.living]
+name = "Living room"
+icon = "sofa"
+[rooms.kitchen]
+name = "Kitchen"
+icon = "stove"
+[rooms.bedroom]
+name = "Bedroom"
+icon = "bed"
+
+[things.light-main]
+driver = "tuya-light"
+name = "Main"
+room = "living"                 # where it is. A thing without a room stands under "No room"
+address = "192.0.2.11"
+device = "tuya-device-id"
+version = "3.5"
+has = ["dim", "white", "color"]
+[things.light-mood-bar]
+driver = "tuya-light"
+name = "Bar"
+room = "living"
+address = "192.0.2.12"
+device = "tuya-device-id"
+version = "3.4"
+has = ["dim", "color"]
+[things.light-mood-neon]
+driver = "tuya-light"
+name = "Neon"
+room = "living"
+address = "192.0.2.13"
+device = "tuya-device-id"
+version = "3.3"
+has = ["dim", "color"]
+[things.counter]
+driver = "tuya-light"
+name = "Counter"
+room = "kitchen"
+address = "192.0.2.14"
+device = "tuya-device-id"
+version = "3.3"
+has = ["dim", "white"]
+[things.bed-main]
+driver = "tuya-light"
+name = "Main"                   # two rooms may use the same name
+room = "bedroom"
+address = "192.0.2.15"
+device = "tuya-device-id"
+version = "3.3"
+has = ["dim", "white"]
+[things.bed-reading]
+driver = "tuya-light"
+name = "Reading"
+room = "bedroom"
+address = "192.0.2.16"
+device = "tuya-device-id"
+version = "3.3"
+has = ["dim", "white"]
+
+[things.power-pc]
+driver = "tuya-plug"
+name = "PC"
+room = "living"
+address = "192.0.2.21"
+device = "tuya-device-id"
+version = "3.3"
+has = ["meter"]
+confirm = "Unsaved work is lost"
+[things.power-accessories-1]
+driver = "tuya-plug"
+name = "Router"
+address = "192.0.2.22"
+device = "tuya-device-id"
+version = "3.3"
+has = ["meter"]
+locked = "Always on"
+[things.power-accessories-2]
+driver = "tuya-plug"
+name = "Kettle"
+room = "kitchen"
+address = "192.0.2.23"
+device = "tuya-device-id"
+version = "3.3"
+has = ["meter"]
+
+[things.purifier]
+driver = "xiaomi-purifier"
+name = "Purifier"
+room = "bedroom"
+address = "192.0.2.31"
+
+[things.weather]
+driver = "pirate-weather"
+[things.calendar]
+driver = "google-calendar"
+calendars = "all"
+[things.tasks]
+driver = "google-tasks"
+[things.spotify]
+driver = "spotify"
+
+[accounts]
+google = "client-id"
+spotify = "client-id"
+
+[moods.evening]
+name = "Evening"
+room = "living"                 # the other rooms stay as they are
+light-main = { level = 45, white = 0.12 }
+light-mood-bar = { level = 60, color = "#ff8a62" }
+light-mood-neon = { level = 40, color = "#d08cf0" }
+[moods.film]
+name = "Film"
+room = "living"
+light-mood-bar = { level = 20, color = "#a7a6ff" }
+light-mood-neon = { level = 15, color = "#a7a6ff" }
+[moods.sleep]
+name = "Sleep"
+room = "bedroom"
+bed-main = { level = 5, white = 0.0 }
+[moods.home-off]                # it names no lamp and no room, so every lamp goes off
+name = "Home off"
+
+[screen]                        # what a phone or laptop shows, unless its address names another screen
+name = "Whole home"
+rows = ["living", "kitchen", "bedroom"]
+moods = ["evening", "film"]
+numbers = ["purifier.temperature", "purifier.pm25", "power"]
+graphs = ["purifier.temperature", "purifier.humidity", "purifier.pm25"]
+music = "spotify"
+
+[screens.bedroom]               # /?screen=bedroom
+name = "Bedroom"
+room = "bedroom"                # "Off" is for this room
+rows = ["bed-main", "bed-reading"]
+moods = ["sleep", "home-off"]
+numbers = ["purifier.temperature", "purifier.pm25"]
+graphs = ["purifier.temperature", "purifier.humidity", "purifier.pm25"]

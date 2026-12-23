@@ -1,0 +1,8 @@
+/result
+/result-*
+/build
+/internal/server/app/hearth.wasm.*
+/internal/server/app/wasm_exec.js
+__pycache__/
+*.pyc
+.ruff_cache/

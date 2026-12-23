@@ -1,0 +1,436 @@
+{
+ "run": "sample",
+ "rev": 1,
+ "build": "",
+ "now": "2026-12-23T19:42:00+07:00",
+ "offset": 25200,
+ "night": true,
+ "lines": [
+  {
+   "left": "Wed 23 Dec",
+   "right": "–",
+   "opens": "weather"
+  },
+  {
+   "left": "Calendar",
+   "right": "–",
+   "opens": "day"
+  },
+  null
+ ],
+ "numbers": [
+  {
+   "value": "–",
+   "label": "Room",
+   "name": "Room",
+   "opens": "room"
+  },
+  {
+   "value": "–",
+   "label": "Air",
+   "name": "Air",
+   "opens": "room"
+  },
+  {
+   "value": "–",
+   "label": "Power",
+   "name": "Power",
+   "opens": "power"
+  }
+ ],
+ "music": {
+  "id": "spotify",
+  "service": "Spotify",
+  "account": "spotify",
+  "state": "unknown"
+ },
+ "rows": [
+  {
+   "id": "light-main",
+   "name": "Main",
+   "text": "–",
+   "dims": true,
+   "glow": [
+    {
+     "color": "#ffeedd",
+     "share": 1
+    }
+   ],
+   "opens": "light/light-main"
+  },
+  {
+   "id": "mood",
+   "name": "Mood",
+   "text": "–",
+   "dims": true,
+   "glow": [
+    {
+     "color": "#ffeedd",
+     "share": 1
+    },
+    {
+     "color": "#ffeedd",
+     "share": 1
+    }
+   ],
+   "opens": "light/mood"
+  }
+ ],
+ "moods": [
+  {
+   "id": "work",
+   "name": "Work",
+   "lamps": [
+    {
+     "level": 90,
+     "glow": [
+      {
+       "color": "#ffe2bd",
+       "share": 90
+      }
+     ]
+    },
+    {
+     "level": 40,
+     "glow": [
+      {
+       "color": "#ffcc96",
+       "share": 40
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "evening",
+   "name": "Evening",
+   "lamps": [
+    {
+     "level": 45,
+     "glow": [
+      {
+       "color": "#ffab5b",
+       "share": 45
+      }
+     ]
+    },
+    {
+     "level": 60,
+     "glow": [
+      {
+       "color": "#fe825c",
+       "share": 60
+      },
+      {
+       "color": "#d58ceb",
+       "share": 40
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "film",
+   "name": "Film",
+   "lamps": [
+    {},
+    {
+     "level": 20,
+     "glow": [
+      {
+       "color": "#a29dff",
+       "share": 20
+      },
+      {
+       "color": "#a29dff",
+       "share": 15
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "off": {
+  "id": "off",
+  "name": "Off",
+  "lamps": [
+   {},
+   {}
+  ]
+ },
+ "light": {
+  "light-main": {
+   "name": "Main",
+   "lamps": [
+    {
+     "id": "light-main",
+     "name": "Main",
+     "text": "–",
+     "dims": true,
+     "glow": [
+      {
+       "color": "#ffeedd",
+       "share": 1
+      }
+     ]
+    }
+   ],
+   "field": [
+    "light-main"
+   ],
+   "strip": [
+    "light-main"
+   ],
+   "history": "chart/light-main.on"
+  },
+  "light-mood-bar": {
+   "name": "Bar",
+   "alone": true,
+   "lamps": [
+    {
+     "id": "light-mood-bar",
+     "name": "Bar",
+     "text": "–",
+     "dims": true,
+     "glow": [
+      {
+       "color": "#ffeedd",
+       "share": 1
+      }
+     ]
+    }
+   ],
+   "field": [
+    "light-mood-bar"
+   ],
+   "strip": [
+    "light-mood-bar"
+   ],
+   "history": "chart/light-mood-bar.on"
+  },
+  "light-mood-neon": {
+   "name": "Neon",
+   "alone": true,
+   "lamps": [
+    {
+     "id": "light-mood-neon",
+     "name": "Neon",
+     "text": "–",
+     "dims": true,
+     "glow": [
+      {
+       "color": "#ffeedd",
+       "share": 1
+      }
+     ]
+    }
+   ],
+   "field": [
+    "light-mood-neon"
+   ],
+   "strip": [
+    "light-mood-neon"
+   ],
+   "history": "chart/light-mood-neon.on"
+  },
+  "mood": {
+   "name": "Mood",
+   "lamps": [
+    {
+     "id": "light-mood-bar",
+     "name": "Bar",
+     "text": "–",
+     "dims": true,
+     "glow": [
+      {
+       "color": "#ffeedd",
+       "share": 1
+      }
+     ]
+    },
+    {
+     "id": "light-mood-neon",
+     "name": "Neon",
+     "text": "–",
+     "dims": true,
+     "glow": [
+      {
+       "color": "#ffeedd",
+       "share": 1
+      }
+     ]
+    }
+   ],
+   "field": [
+    "light-mood-bar",
+    "light-mood-neon"
+   ],
+   "strip": [
+    "light-mood-bar",
+    "light-mood-neon"
+   ]
+  }
+ },
+ "devices": [
+  {
+   "things": [
+    {
+     "id": "light-mood-bar",
+     "name": "Bar",
+     "text": "–",
+     "switch": true,
+     "opens": "light/light-mood-bar"
+    },
+    {
+     "id": "light-main",
+     "name": "Main",
+     "text": "–",
+     "switch": true,
+     "opens": "light/light-main"
+    },
+    {
+     "id": "light-mood-neon",
+     "name": "Neon",
+     "text": "–",
+     "switch": true,
+     "opens": "light/light-mood-neon"
+    },
+    {
+     "id": "power-accessories-1",
+     "name": "Accessories 1",
+     "text": "–",
+     "switch": true,
+     "locked": true,
+     "opens": "chart/power-accessories-1.power"
+    },
+    {
+     "id": "power-accessories-2",
+     "name": "Accessories 2",
+     "text": "–",
+     "switch": true,
+     "confirm": "What it feeds goes off",
+     "opens": "chart/power-accessories-2.power"
+    },
+    {
+     "id": "power-pc",
+     "name": "PC",
+     "text": "–",
+     "switch": true,
+     "confirm": "Unsaved work is lost",
+     "opens": "chart/power-pc.power"
+    },
+    {
+     "id": "purifier",
+     "name": "Purifier",
+     "text": "–",
+     "switch": true,
+     "opens": "room"
+    }
+   ]
+  }
+ ],
+ "room": {
+  "title": "Room",
+  "graphs": [
+   {
+    "value": "–",
+    "name": "Temperature",
+    "opens": "chart/purifier.temperature"
+   },
+   {
+    "value": "–",
+    "name": "Humidity",
+    "opens": "chart/purifier.humidity"
+   },
+   {
+    "value": "–",
+    "name": "Dust, µg/m³",
+    "opens": "chart/purifier.pm25"
+   }
+  ],
+  "things": [
+   {
+    "id": "purifier",
+    "name": "Purifier",
+    "text": "–",
+    "choices": [
+     {
+      "name": "Quiet",
+      "mode": "quiet"
+     },
+     {
+      "name": "Auto",
+      "mode": "auto"
+     },
+     {
+      "name": "Fast",
+      "mode": "fast"
+     },
+     {
+      "name": "Off"
+     }
+    ]
+   }
+  ]
+ },
+ "power": {
+  "now": "–",
+  "today": "0.58",
+  "month": "86.7",
+  "shares": [
+   0,
+   0,
+   0
+  ],
+  "plugs": [
+   {
+    "id": "power-pc",
+    "name": "PC",
+    "energy": "–",
+    "confirm": "Unsaved work is lost",
+    "opens": "chart/power-pc.power"
+   },
+   {
+    "id": "power-accessories-1",
+    "name": "Accessories 1",
+    "energy": "–",
+    "locked": "Router, always on",
+    "opens": "chart/power-accessories-1.power"
+   },
+   {
+    "id": "power-accessories-2",
+    "name": "Accessories 2",
+    "energy": "–",
+    "confirm": "What it feeds goes off",
+    "opens": "chart/power-accessories-2.power"
+   }
+  ]
+ },
+ "day": {
+  "notice": {
+   "title": "Connecting",
+   "text": "The calendar has not answered yet."
+  }
+ },
+ "weather": {
+  "opens": "chart/weather.temperature",
+  "notice": {
+   "title": "Connecting",
+   "text": "The weather service has not answered yet."
+  }
+ },
+ "accounts": [
+  {
+   "id": "google",
+   "name": "Google",
+   "text": "Signed in.",
+   "signedIn": true
+  },
+  {
+   "id": "spotify",
+   "name": "Spotify",
+   "text": "Signed in until 1 May 2027.",
+   "signedIn": true
+  }
+ ]
+}

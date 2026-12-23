@@ -1,0 +1,108 @@
+# A whole home. Every name, address and id here is invented. Check a file with `hearth check <file>`.
+
+[home]
+timezone = "Europe/Berlin"
+location = [52.52, 13.40]      # latitude, longitude
+clock = "12h"                   # or "24h"
+units = "metric"                # or "imperial"
+week = "sunday"                 # or "monday"
+
+[things.light-main]
+driver = "tuya-light"
+name = "Main"
+address = "192.0.2.11"
+device = "tuya-device-id"
+version = "3.5"                 # printed by `hearth probe`; never guessed
+has = ["dim", "white", "color"]
+
+[things.light-mood-bar]
+driver = "tuya-light"
+name = "Bar"
+address = "192.0.2.12"
+device = "tuya-device-id"
+version = "3.4"
+has = ["dim", "color"]
+
+[things.light-mood-neon]
+driver = "tuya-light"
+name = "Neon"
+address = "192.0.2.13"
+device = "tuya-device-id"
+version = "3.3"
+has = ["dim", "color"]
+
+[things.power-pc]
+driver = "tuya-plug"
+name = "PC"
+address = "192.0.2.21"
+device = "tuya-device-id"
+version = "3.3"
+has = ["meter"]
+confirm = "Unsaved work is lost"
+
+[things.power-accessories-1]
+driver = "tuya-plug"
+name = "Accessories 1"
+address = "192.0.2.22"
+device = "tuya-device-id"
+version = "3.3"
+has = ["meter"]
+locked = "Router, always on"    # no control on any screen, and the hub refuses commands
+
+[things.power-accessories-2]
+driver = "tuya-plug"
+name = "Accessories 2"
+address = "192.0.2.23"
+device = "tuya-device-id"
+version = "3.3"
+has = ["meter"]
+confirm = "What it feeds goes off"
+
+[things.purifier]
+driver = "xiaomi-purifier"
+name = "Purifier"
+address = "192.0.2.31"
+
+[things.weather]
+driver = "pirate-weather"
+[things.calendar]
+driver = "google-calendar"
+calendars = "all"               # or a list of names
+[things.tasks]
+driver = "google-tasks"
+list = "My Tasks"
+[things.spotify]
+driver = "spotify"
+
+[accounts]                      # public client ids
+google = "client-id"
+spotify = "client-id"
+
+[groups.mood]
+name = "Mood"
+lamps = ["light-mood-bar", "light-mood-neon"]
+
+[moods.work]
+name = "Work"
+light-main = { level = 90, white = 0.5 }
+light-mood-bar = { level = 40, white = 0.35 }
+
+[moods.evening]                 # any thing may be named; a lamp that is not named goes off
+                                # keys: on, level, white, color, mode, as in purifier = { mode = "quiet" }
+name = "Evening"
+light-main = { level = 45, white = 0.12 }
+light-mood-bar = { level = 60, color = "#ff8a62" }
+light-mood-neon = { level = 40, color = "#d08cf0" }
+
+[moods.film]
+name = "Film"
+light-mood-bar = { level = 20, color = "#a7a6ff" }
+light-mood-neon = { level = 15, color = "#a7a6ff" }
+
+[screen]                        # what stands where; at most three rows, moods and numbers
+rows = ["light-main", "mood"]
+moods = ["work", "evening", "film"]
+numbers = ["purifier.temperature", "purifier.pm25", "power"]
+graphs = ["purifier.temperature", "purifier.humidity", "purifier.pm25"] # on Room, from the top
+plugs = ["power-pc", "power-accessories-1", "power-accessories-2"] # on Power, from the top; any other plug follows, by id
+music = "spotify"

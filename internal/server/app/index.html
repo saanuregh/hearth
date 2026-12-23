@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-build="__BUILD__">
+<head>
+<meta charset="utf-8">
+<title>Hearth</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0a0e">
+<meta name="description" content="The lamps, the air, the weather and the day at home">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+html, body { margin: 0; height: 100%; background: #0b0a0e; overscroll-behavior: none; overflow: hidden }
+#mygo-loading, #stopped {
+  position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; padding: 32px;
+  color: #f4efe5; font: 18px/1.5 system-ui, sans-serif; text-align: center;
+}
+#mygo-loading.quiet { opacity: 0; animation: appear .4s .8s forwards }
+@keyframes appear { to { opacity: 1 } }
+button { font: inherit; font-weight: 600; color: #17130f; background: #f4efe5; border: 0; border-radius: 24px; min-height: 48px; padding: 0 24px }
+</style>
+<script defer src="/wasm_exec.js?v=__BUILD__"></script>
+<script defer src="/start.js?v=__BUILD__"></script>
+</head>
+<body>
+<div id="mygo-loading" class="quiet" role="status">Opening Hearth</div>
+<noscript>Hearth needs JavaScript and WebAssembly.</noscript>
+</body>
+</html>
