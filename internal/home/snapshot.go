@@ -89,14 +89,17 @@ type Room struct{ ID, Name, Icon string }
 
 // Screen is the home's own choice of what stands where on some of its clients.
 type Screen struct {
-	ID, Name string // ID "" is the screen of a client that names none
-	Room     string // the only one that "Off" darkens; "" is the whole home
-	Rows     []Row
-	Moods    []Mood
-	Numbers  []Source
-	Graphs   []Source
-	Plugs    []string // every plug
-	Music    string   // the id of the player; "" is none
+	ID, Name   string // ID "" is the screen of a client that names none
+	Room       string // the only one that "Off" darkens; "" is the whole home
+	Rows       []Row
+	Moods      []Mood
+	Numbers    []Source
+	Graphs     []Source
+	Plugs      []string // every plug
+	Music      string   // the id of the player; "" is none
+	Time       bool     // it stands large, in place of the temperature outside
+	Kiosk      bool     // nobody closes this screen
+	NoCalendar bool     // events and tasks stay away
 }
 
 // Icons reports whether the rows show their icons in place of their names. Three lamps side by side are too narrow for most

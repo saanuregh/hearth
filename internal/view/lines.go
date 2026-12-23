@@ -35,7 +35,7 @@ func (b *builder) lines(trouble []Line) (out [3]*Line) {
 	events, known := b.agenda()
 	next, rest := b.next(events)
 	switch {
-	case b.first(func(t *home.Thing) bool { return t.Caps.Agenda }) == nil:
+	case b.screen.NoCalendar, b.first(func(t *home.Thing) bool { return t.Caps.Agenda }) == nil:
 	case !known:
 		out[1] = &Line{Left: "Calendar", Right: unknown, Opens: OpensDay}
 	case next == nil:
@@ -65,7 +65,7 @@ func (b *builder) stale(t *home.Thing) bool {
 
 // agenda joins all calendars that answered and are signed in.
 func (b *builder) agenda() (events []home.Event, known bool) {
-	for _, t := range b.find(func(t *home.Thing) bool { return t.Caps.Agenda }) {
+	for _, t := range b.find(func(t *home.Thing) bool { return t.Caps.Agenda && !b.screen.NoCalendar }) {
 		if t.Known && !b.signedOut(t) && !b.stale(t) {
 			events, known = append(events, t.State.Agenda...), true
 		}
@@ -102,7 +102,7 @@ func (b *builder) next(events []home.Event) (next *home.Event, rest []home.Event
 }
 
 func (b *builder) event(e home.Event) *Line {
-	l := &Line{Left: b.day(e.Start), Right: e.Title, Opens: OpensDay, Date: b.item(e).Date}
+	l := &Line{Left: b.day(e.Start), Right: e.Title, Opens: OpensDay}
 	if e.AllDay {
 		if e.Start.Before(b.now) {
 			l.Left = "Today"

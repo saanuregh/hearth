@@ -50,7 +50,7 @@ func (p *pageState) reset() {
 // pageOf finds what a page shows and its title.
 func (a *App) pageOf(p place) (body, title func(size)) {
 	titled := func(name func() string, extra ...func()) func(size) {
-		back := a.home()
+		back := a.home
 		if p.from != nil {
 			back = func() { a.open(*p.from) }
 		}
@@ -79,7 +79,7 @@ func (a *App) pageOf(p place) (body, title func(size)) {
 	case view.OpensAccounts:
 		return a.accountsPage, named("Accounts")
 	}
-	return a.dayPage, func(z size) { a.head(func() string { return "Coming up" }, z, a.home(), func() { a.addButton(z) }) }
+	return a.dayPage, func(z size) { a.head(func() string { return "Coming up" }, z, a.home, a.addButton) }
 }
 
 // orNotice shows a notice in place of a page while there is one.

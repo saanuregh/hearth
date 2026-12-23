@@ -19,14 +19,12 @@
   {
    "left": "9:00 AM",
    "right": "Dentist",
-   "opens": "day",
-   "date": "2026-12-23"
+   "opens": "day"
   },
   {
    "left": "Wed 30",
    "right": "Rent due",
-   "opens": "day",
-   "date": "2026-12-30"
+   "opens": "day"
   }
  ],
  "numbers": [

@@ -61,7 +61,7 @@ func TestDevicesAskBeforeCutting(t *testing.T) {
 }
 
 func TestScreenWithoutNumbersLeadsToDevices(t *testing.T) {
-	s := start(t, "bedroom-panel", phoneW, 1600)
+	s := start(t, "bedroom-screen", phoneW, 1600)
 	s.press("Devices 13")
 	s.want("Reading")
 	s.press("This screen, Bedroom")
@@ -72,7 +72,7 @@ func TestScreenWithoutNumbersLeadsToDevices(t *testing.T) {
 }
 
 func TestOffIsForItsRoom(t *testing.T) {
-	s := start(t, "bedroom-panel", 1180, 760)
+	s := start(t, "bedroom-screen", 1180, 760)
 	for name, act := range map[string]func(){"touch": func() { s.press("Off") }, "key 0": func() { s.Key(0, ui.Key0); s.sync() }} {
 		act()
 		if c := s.last(); c.id != "bedroom" || c.change.On == nil || *c.change.On {
@@ -88,7 +88,7 @@ func TestOffIsForItsRoom(t *testing.T) {
 
 func TestUnknownScreenShowsNoLamps(t *testing.T) {
 	for _, wide := range []float32{phoneW, 1180} {
-		s := unanswered(t, "bedroom-panel", wide, 780)
+		s := unanswered(t, "bedroom-screen", wide, 780)
 		v := view.Choose(&s.host.world.Snapshot, s.host.world.Now)
 		s.app.Show(&v)
 		s.Advance(time.Second)
@@ -103,7 +103,7 @@ func TestUnknownScreenShowsNoLamps(t *testing.T) {
 }
 
 func TestLampOfNoRowHasItsOwnLantern(t *testing.T) {
-	s := start(t, "bedroom-panel", phoneW, phoneH)
+	s := start(t, "bedroom-screen", phoneW, phoneH)
 	s.open(place{page: "light", row: "counter"})
 	s.want("Counter")
 	s.drag(s.at("Counter", 0.5, 0.5), 0, -40)

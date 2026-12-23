@@ -115,7 +115,7 @@ func TestIconsNeedThreeLamps(t *testing.T) {
 }
 
 func TestChoosingAScreen(t *testing.T) {
-	w := viewtest.Situation("bedroom-panel")
+	w := viewtest.Situation("bedroom-screen")
 	want := []view.ScreenLink{{Name: "Whole home"}, {ID: "bedroom", Name: "Bedroom", On: true}}
 	if v := build(w); !reflect.DeepEqual(v.Screens, want) || v.Choose {
 		t.Errorf("the screens are %+v", v.Screens)

@@ -1,4 +1,4 @@
-"""What the cases of app.py share: the demo, a page of the app in Chromium, and waiting."""
+"""What the cases of the web app share: the demo, a page of the app in Chromium, and waiting."""
 
 import asyncio
 import io
@@ -18,6 +18,10 @@ PROGRAM = (
     if len(sys.argv) > 1
     else str(Path(__file__).resolve().parents[2] / "build/hearth")
 )
+
+# Where things stand on the upright window of 360 by 780, for more than one file.
+LAMPS = (56, 730)  # the bar under a page
+OFF = (280, 726)
 
 
 def free_port():
@@ -50,11 +54,11 @@ class Demo:
             self.process.kill()
             await self.process.wait()
 
-    async def view(self):
+    async def view(self, path="/api/live"):
         """The view as a new client gets it."""
 
         def read():
-            with urllib.request.urlopen(self.url + "/api/live", timeout=5) as stream:
+            with urllib.request.urlopen(self.url + path, timeout=5) as stream:
                 for line in stream:
                     if line.startswith(b"data:") and b'"run"' in line:
                         return json.loads(line[5:])
@@ -106,11 +110,11 @@ class Phone:
                 return False
             raise
 
-    async def look(self, height=260):
+    async def look(self, height=260, top=40):
         """The part of the first screen that changes with the page and the connection, without the lamps and the watts,
         which change by themselves."""
         return await self.page.screenshot(
-            clip={"x": 0, "y": 40, "width": 360, "height": height}
+            clip={"x": 0, "y": top, "width": 360, "height": height}
         )
 
     async def tap(self, at):

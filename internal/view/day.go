@@ -9,7 +9,7 @@ import (
 const dayAhead = 30 * 24 * time.Hour // how far "Coming up" lists events
 
 func (b *builder) tasks() []home.Task {
-	if t := b.first(func(t *home.Thing) bool { return t.Caps.Tasks }); t != nil && b.tasksKnown(t) {
+	if t := b.first(func(t *home.Thing) bool { return t.Caps.Tasks }); t != nil && b.tasksKnown(t) && !b.screen.NoCalendar {
 		return t.State.Tasks
 	}
 	return nil
@@ -30,6 +30,9 @@ func (b *builder) days() Day {
 		main = list
 	}
 	switch {
+	case b.screen.NoCalendar:
+		day.Notice = &Notice{Title: "No calendar here", Text: "This screen shows no events and no tasks."}
+		return day
 	case main == nil:
 		day.Notice = &Notice{Title: "No calendar", Text: "Hearth's config names no calendar and no task list."}
 		return day

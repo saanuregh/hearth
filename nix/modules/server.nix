@@ -36,7 +36,7 @@ in
             version = "3.3";
             has = [ "dim" "white" ];
           };
-          screen.rows = [ "light-main" ];
+          screen.lamps = [ "light-main" ];
         }
       '';
       description = "The whole config of Hearth, as in `docs/config.md`. It ends up in the Nix store, so it holds no secret.";

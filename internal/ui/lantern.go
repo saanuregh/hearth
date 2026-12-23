@@ -203,7 +203,7 @@ func (a *App) toggle(o view.Opens) {
 	before := a.place.Peek()
 	a.follow(o, "")
 	if a.place.Peek().same(before) {
-		a.open(place{page: homePage})
+		a.home()
 	}
 }
 

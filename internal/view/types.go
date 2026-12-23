@@ -14,7 +14,10 @@ type View struct {
 	Offset  int                  `json:"offset"`           // of the home's clock from UTC, in seconds
 	Monday  bool                 `json:"monday,omitempty"` // the week starts on it
 	Night   bool                 `json:"night,omitempty"`
-	Sky     *Sky                 `json:"sky,omitempty"` // nil without a forecast
+	Clock24 bool                 `json:"clock24,omitempty"`
+	Time    bool                 `json:"time,omitempty"`  // it stands large, in place of the temperature outside
+	Kiosk   bool                 `json:"kiosk,omitempty"` // nobody closes this screen
+	Sky     *Sky                 `json:"sky,omitempty"`   // nil without a forecast
 	Lines   [3]*Line             `json:"lines"`
 	Numbers []Number             `json:"numbers,omitempty"`
 	Music   *Music               `json:"music,omitempty"` // nil when the home has no player
@@ -78,7 +81,6 @@ type Line struct {
 	Trouble bool   `json:"trouble,omitempty"`
 	Hint    string `json:"hint,omitempty"` // what the list of troubles says about it
 	Opens   Opens  `json:"opens,omitempty"`
-	Date    string `json:"date,omitempty"` // of an event, "2026-12-24"
 }
 
 // Number is one large figure.

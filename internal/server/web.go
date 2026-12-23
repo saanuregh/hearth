@@ -202,7 +202,7 @@ func notBuilt(w http.ResponseWriter) {
 
 // app serves the files of the web app. The page does at once what its address asks for, so a mood in it counts only when it
 // comes from the app, or from no page at all: the menu of its icon or the address bar. That Android's launcher sends "none"
-// for that menu is an assumption nobody has checked on a phone.
+// for that menu is an assumption nobody has checked on a device.
 func (s *Server) app(w http.ResponseWriter, r *http.Request) {
 	from := r.Header.Get("Sec-Fetch-Site")
 	if r.URL.Query().Has("mood") && from != "none" && from != "same-origin" {
@@ -213,7 +213,7 @@ func (s *Server) app(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.URL.Path == "/"+wasmName {
 		if err := http.NewResponseController(w).SetWriteDeadline(time.Now().Add(programWithin)); err != nil {
-			s.Log.Warn("a slow phone may not get the whole app", "error", err)
+			s.Log.Warn("a slow device may not get the whole app", "error", err)
 		}
 	}
 	s.web.ServeHTTP(w, r)
@@ -235,7 +235,7 @@ type shortcut struct {
 	URL  string `json:"url"`
 }
 
-// manifest lets a phone install the app, with the moods in the menu of its icon. Each screen is an app of its own, which
+// manifest lets a device install the app, with the moods in the menu of its icon. Each screen is an app of its own, which
 // keeps its address.
 func (s *Server) manifest(w http.ResponseWriter, r *http.Request) {
 	screen, newest := s.screenOf(r)
@@ -249,12 +249,16 @@ func (s *Server) manifest(w http.ResponseWriter, r *http.Request) {
 			name, short = "Hearth, "+link.Name, link.Name
 		}
 	}
+	display := "standalone"
+	if v.Kiosk {
+		display = "fullscreen"
+	}
 	shortcuts := []shortcut{}
 	for _, m := range v.Moods {
 		shortcuts = append(shortcuts, shortcut{m.Name, onScreen(screen, "mood", m.ID)})
 	}
 	data, err := json.Marshal(map[string]any{
-		"name": name, "short_name": short, "id": onScreen(screen, "", ""), "start_url": onScreen(screen, "", ""), "scope": "/", "display": "standalone",
+		"name": name, "short_name": short, "id": onScreen(screen, "", ""), "start_url": onScreen(screen, "", ""), "scope": "/", "display": display,
 		"background_color": background, "theme_color": background,
 		"icons":     []icon{appIcon(192), appIcon(512)},
 		"shortcuts": shortcuts,

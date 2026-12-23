@@ -67,6 +67,8 @@ machine. On NixOS these are the options `listen` and `name`.
 Open the address in Chrome or Safari and choose "Add to Home screen". On Android a long press on the icon shows the moods.
 A link on another page cannot set a mood; it only opens Hearth.
 
+A device can have [a screen of its own](config.md#screensid), such as a tablet on the wall.
+
 ## When something is wrong
 
 - **The app shows a yellow band.** It says which thing needs what. Touch it.

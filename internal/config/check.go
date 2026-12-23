@@ -17,6 +17,7 @@ import (
 
 type checker struct {
 	file     file
+	written  func(key ...string) bool // whether the file has it
 	kinds    map[string]home.Kind
 	out      *Config
 	ids      map[string]string // every id and what it names
@@ -28,7 +29,7 @@ func (c *checker) wrong(format string, a ...any) {
 }
 
 func (c *checker) unknownKey(key toml.Key, isTable bool) {
-	onScreens := []string{"name", "room", "rows", "moods", "numbers", "graphs", "plugs", "music"}
+	onScreens := []string{"name", "room", "lamps", "moods", "numbers", "graphs", "plugs", "music", "top", "calendar", "kiosk"}
 	known := map[string][]string{
 		"":        {"home", "rooms", "things", "accounts", "groups", "moods", "screen", "screens"},
 		"home":    {"timezone", "location", "clock", "units", "week"},
@@ -48,6 +49,10 @@ func (c *checker) unknownKey(key toml.Key, isTable bool) {
 		return
 	}
 	table := ""
+	if onScreen := key[0] == "screen" && len(key) == 2 || key[0] == "screens" && len(key) == 3; onScreen && key[len(key)-1] == "rows" {
+		c.wrong("unknown key %s; write lamps instead", key)
+		return
+	}
 	if len(key) > 1 {
 		table = key[0]
 	}

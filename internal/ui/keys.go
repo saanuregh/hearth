@@ -6,11 +6,11 @@ import (
 	"github.com/saanuregh/hearth/internal/home"
 )
 
-// shortcuts are the keys of a laptop. A text field that has the focus keeps the keys that type.
+// shortcuts are the keys. A text field that has the focus keeps the keys that type.
 func (a *App) shortcuts() {
 	key := func(k ui.Key, act func()) {
 		ui.Shortcut(0, k, func() {
-			if a.size.Peek().Wide && a.link.Peek() == Connected && !a.c.ShortcutRepeated() {
+			if a.link.Peek() == Connected && !a.c.ShortcutRepeated() {
 				act()
 			}
 		})

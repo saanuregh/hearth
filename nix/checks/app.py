@@ -10,34 +10,32 @@ import signal
 import sys
 from contextlib import asynccontextmanager
 
-from phone import Demo, Phone, expect, same, until
+from phone import LAMPS, OFF, Demo, Phone, expect, same, until
 from playwright.async_api import async_playwright
+from screens import hangs_on_a_wall, keeps_its_screen, offers_known_screens
 
-PHONE = {
+UPRIGHT = {
     "viewport": {"width": 360, "height": 780},
     "device_scale_factor": 2,
     "has_touch": True,
     "is_mobile": True,
 }
-LAPTOP = {"viewport": {"width": 1180, "height": 760}}
+WIDE = {"viewport": {"width": 1180, "height": 760}}
 
-# Where things stand on the 360 by 780 phone. The layout test of internal/ui keeps them from overlapping.
+# Where things stand on the upright window of 360 by 780. The layout test of internal/ui keeps them from overlapping.
 MAIN = (69, 660)
 MAIN_MORE = (69, 545)
-WHITES = (130, 351)
+WHITES = (130, 320)
 POWER = (270, 345)
 WEATHER = (200, 182)
-LAMPS = (56, 730)  # the bar under a page
 ABOVE_LAMPS = (180, 200)
 PLUG = (112, 227)  # its name on the page Power
 MONTH = (219, 405)  # on the page of a chart
-OFF = (280, 726)
-OFF_OF_TWO = (290, 657)  # below two moods
-SECOND_SCREEN = (100, 170)
 
-# And on the 1180 by 760 laptop.
-LAPTOP_MAIN = (287, 690)
-NEW_TASK = (740, 338)
+# And in the wide one of 1180 by 760.
+WIDE_MAIN = (718, 620)
+NEXT_EVENT = (240, 395)
+NEW_TASK = (460, 45)
 
 
 async def opens_and_closes_a_page(phone):
@@ -208,7 +206,7 @@ async def drags_sideways(phone):
 
 async def drags_with_a_mouse(phone):
     await phone.open()
-    mouse, (x, y) = phone.page.mouse, LAPTOP_MAIN
+    mouse, (x, y) = phone.page.mouse, WIDE_MAIN
     await mouse.move(x, y)
     before = (await phone.demo.main())["level"]
     await mouse.down()
@@ -242,8 +240,11 @@ async def rests_while_hidden(phone):
     await asyncio.sleep(1.5)
     expect("no stream while hidden", phone.streams == 1)
     await phone.show(True)
-    await asyncio.sleep(0.5)
-    expect("a stream again when shown", phone.streams == 2)
+
+    async def again():
+        return phone.streams == 2
+
+    await until("a stream again when shown", again)
 
 
 async def survives_a_restart(phone):
@@ -392,7 +393,10 @@ async def types_a_task(phone):
     tasks = len(
         [i for i in (await phone.demo.view())["day"]["items"] if i.get("taskID")]
     )
+    await phone.page.mouse.click(*NEXT_EVENT)
+    await asyncio.sleep(0.4)
     await phone.page.mouse.click(*NEW_TASK)
+    await asyncio.sleep(0.4)
     await phone.page.keyboard.type("Water 1 plant")
     await phone.page.keyboard.press("Enter")
     await asyncio.sleep(1)
@@ -435,84 +439,31 @@ async def unpacks_every_format(phone):
     expect("each holds the same program", len(programs) == 1)
 
 
-async def keeps_its_screen(phone):
-    """The panel in the bedroom: its "Off" must never become the one of the whole home."""
-    await phone.demo.stop()
-    await phone.demo.start(situation="rooms")
-    page, home = phone.page, phone.demo.url
-    await phone.open("/?screen=bedroom")
-    bedroom = await phone.look()
-    expect("the address stays", page.url == home + "/?screen=bedroom")
-    manifest = await page.evaluate(
-        "fetch(document.querySelector('link[rel=manifest]').href).then(a => a.json())"
-    )
-    expect(
-        f"it installs as {manifest['start_url']}",
-        manifest["start_url"] == "/?screen=bedroom"
-        and manifest["shortcuts"][0]["url"] == "/?mood=sleep&screen=bedroom",
-    )
-    await phone.tap(OFF_OF_TWO)
-    expect(
-        f"Off is for the bedroom: {phone.changes}",
-        phone.changes == [("/api/things/bedroom?screen=bedroom", {"on": False})],
-    )
-    await phone.open("/?mood=sleep&screen=bedroom")
-    expect("a shortcut keeps it", page.url == home + "/?screen=bedroom")
-    expect("and works", phone.changes[-1][0] == "/api/things/sleep?screen=bedroom")
-
-    await page.evaluate("navigator.serviceWorker.ready")
-    await page.goto(home + "/login/google?screen=bedroom")
-    await until("the sign-in comes back to the app", phone.drawn)
-    expect("to the same screen", page.url == home + "/?screen=bedroom")
-    await phone.demo.stop()
-    await page.reload()
-    await until("the app opens without a server", phone.drawn)
-    expect("still for the bedroom", page.url == home + "/?screen=bedroom")
-    await phone.demo.start(situation="rooms")
-
-    async def back():
-        return same(await phone.look(), bedroom)
-
-    await until("and shows it again", back, 15)
-
-
-async def offers_known_screens(phone):
-    await phone.demo.stop()
-    await phone.demo.start(situation="rooms")
-    await phone.open("/?screen=attic")
-    before = len(phone.changes)
-    await phone.tap(OFF)
-    expect("there is no lamp to touch", len(phone.changes) == before)
-    async with phone.page.expect_navigation():
-        await phone.page.touchscreen.tap(*SECOND_SCREEN)
-    await until("the chosen one opens", phone.drawn)
-    expect("by its address", phone.page.url == phone.demo.url + "/?screen=bedroom")
-
-
 CASES = {
-    opens_and_closes_a_page: PHONE,
-    raises_the_lamps: PHONE,
-    goes_back_page_by_page: PHONE,
-    says_when_a_touch_is_lost: PHONE,
-    reads_a_chart: PHONE,
-    drags_with_a_finger: PHONE,
-    drags_sideways: PHONE,
-    drags_with_a_mouse: LAPTOP,
-    obeys_no_link: PHONE,
-    says_why_a_sign_in_failed: PHONE,
-    switches_off: PHONE,
-    rests_while_hidden: PHONE,
-    survives_a_restart: PHONE,
-    notices_a_silent_stream: PHONE,
-    starts_without_a_network: PHONE,
-    takes_a_new_build: PHONE,
-    runs_a_shortcut_once: PHONE,
-    signs_in: PHONE,
-    types_a_task: LAPTOP,
-    turns_sideways: PHONE,
-    unpacks_every_format: PHONE,
-    keeps_its_screen: PHONE,
-    offers_known_screens: PHONE,
+    opens_and_closes_a_page: UPRIGHT,
+    raises_the_lamps: UPRIGHT,
+    goes_back_page_by_page: UPRIGHT,
+    says_when_a_touch_is_lost: UPRIGHT,
+    reads_a_chart: UPRIGHT,
+    drags_with_a_finger: UPRIGHT,
+    drags_sideways: UPRIGHT,
+    drags_with_a_mouse: WIDE,
+    obeys_no_link: UPRIGHT,
+    says_why_a_sign_in_failed: UPRIGHT,
+    switches_off: UPRIGHT,
+    rests_while_hidden: UPRIGHT,
+    survives_a_restart: UPRIGHT,
+    notices_a_silent_stream: UPRIGHT,
+    starts_without_a_network: UPRIGHT,
+    takes_a_new_build: UPRIGHT,
+    runs_a_shortcut_once: UPRIGHT,
+    signs_in: UPRIGHT,
+    types_a_task: WIDE,
+    turns_sideways: UPRIGHT,
+    unpacks_every_format: UPRIGHT,
+    keeps_its_screen: UPRIGHT,
+    hangs_on_a_wall: UPRIGHT,
+    offers_known_screens: UPRIGHT,
 }
 
 

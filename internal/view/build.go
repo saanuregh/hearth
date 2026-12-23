@@ -29,6 +29,7 @@ func Build(s *home.Snapshot, screen *home.Screen, now time.Time) View {
 	b := newBuilder(s, now)
 	b.screen = screen
 	v := b.empty(now)
+	v.Time, v.Kiosk = screen.Time, screen.Kiosk
 	v.Screens = b.screens(func(o home.Screen) bool { return o.ID == screen.ID })
 	v.Weather = b.weather(v.Night)
 	v.Sky = b.sky(v.Weather)
@@ -60,8 +61,8 @@ func (b *builder) empty(now time.Time) View {
 	_, offset := b.now.Zone()
 	return View{
 		Run: b.s.Run, Rev: b.s.Rev, Now: now, Offset: offset,
-		Monday: b.s.House.Monday,
-		Night:  night(b.s.House.Latitude, b.s.House.Longitude, now),
+		Monday: b.s.House.Monday, Clock24: b.s.House.Clock24,
+		Night: night(b.s.House.Latitude, b.s.House.Longitude, now),
 	}
 }
 

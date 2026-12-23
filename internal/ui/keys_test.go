@@ -8,46 +8,48 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func TestLaptop(t *testing.T) {
-	s := start(t, "evening", 1180, 760)
-	s.want("Coming up")
-	n := len(s.host.sent)
-	s.Key(0, ui.Key3)
-	s.sync()
-	if len(s.host.sent) != n+1 || s.last().id != "film" {
-		t.Errorf("3 sent %+v", s.host.sent[n:])
-	}
-	s.Key(0, ui.KeySpace)
-	s.sync()
-	if c := s.last(); c.change.Play == nil {
-		t.Errorf("space sent %+v", c)
-	}
-	n = len(s.host.sent)
-	s.Click("Add a task")
-	s.Type("10 eggs")
-	s.Key(0, ui.Key0)
-	s.KeyRepeat(0, ui.Key1)
-	s.Key(ui.Ctrl, ui.Key1)
-	s.settle()
-	if len(s.host.sent) != n {
-		t.Errorf("typing sent %+v", s.host.sent[n:])
-	}
-	s.Key(0, ui.KeyEnter)
-	s.sync()
-	if c := s.last(); c.change.Add == nil || !strings.Contains(*c.change.Add, "10 eggs") {
-		t.Errorf("enter sent %+v", c)
-	}
-	s.press("Room, 62% 26.5°")
-	s.want("Humidity")
-	s.want("8:30 PM") // home stays on the left
-	if s.host.opened != 1 {
-		t.Error("Back has nothing to close")
-	}
-	s.Key(0, ui.KeyEscape)
-	s.settle()
-	s.want("December 2026")
-	if s.host.opened != 0 {
-		t.Error("Back closes the page that is always open")
+// The keys are the same in both layouts, and a text field keeps those that type.
+func TestKeys(t *testing.T) {
+	for _, win := range [][2]float32{{phoneW, phoneH}, {1180, 760}} {
+		s := start(t, "evening", win[0], win[1])
+		s.Key(0, ui.Key3)
+		s.sync()
+		if len(s.host.sent) != 1 || s.last().id != "film" {
+			t.Errorf("3 sent %+v", s.host.sent)
+		}
+		s.Key(0, ui.KeySpace)
+		s.sync()
+		if c := s.last(); c.change.Play == nil {
+			t.Errorf("space sent %+v", c)
+		}
+		s.Focus("Main")
+		s.Key(0, ui.KeySpace)
+		s.sync()
+		if c := s.last(); len(s.host.sent) != 3 || c.id != "light-main" {
+			t.Errorf("space on a lamp sent %+v", s.host.sent[2:])
+		}
+
+		s.open(place{page: "day"})
+		s.press("Add task")
+		n := len(s.host.sent)
+		s.Type("10 eggs")
+		s.Key(0, ui.Key0)
+		s.KeyRepeat(0, ui.Key1)
+		s.Key(ui.Ctrl, ui.Key1)
+		s.settle()
+		if len(s.host.sent) != n {
+			t.Errorf("typing sent %+v", s.host.sent[n:])
+		}
+		s.Key(0, ui.KeyEnter)
+		s.sync()
+		if c := s.last(); c.change.Add == nil || !strings.Contains(*c.change.Add, "10 eggs") {
+			t.Errorf("enter sent %+v", c)
+		}
+		s.Key(0, ui.KeyEscape)
+		s.settle()
+		if s.want("Dinner"); s.host.opened != 0 {
+			t.Errorf("Escape leaves %d layers", s.host.opened)
+		}
 	}
 }
 

@@ -27,6 +27,15 @@ func (b *builder) clock(t time.Time) string { return b.format(t, "15:04", "3:04 
 // short is the time where AM or PM is clear without saying it.
 func (b *builder) short(t time.Time) string { return b.format(t, "15:04", "3:04") }
 
+// Clock is the time at home at a moment, and AM or PM, or "" for a clock of 24 hours.
+func (v *View) Clock(at time.Time) (short, half string) {
+	at = at.In(time.FixedZone("", v.Offset))
+	if v.Clock24 {
+		return at.Format("15:04"), ""
+	}
+	return at.Format("3:04"), at.Format("PM")
+}
+
 func (b *builder) hour(t time.Time) string { return b.format(t, "15:00", "3 PM") }
 
 // daysTo counts the midnights between now and a time.

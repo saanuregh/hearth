@@ -35,10 +35,7 @@ func (a *App) month() time.Time {
 	return time.Date(t.Year(), t.Month()+time.Month(a.pages.turn.Get()), 1, 0, 0, 0, 0, time.UTC)
 }
 
-func (a *App) addButton(z size) {
-	if z.Wide {
-		return // the field is always there
-	}
+func (a *App) addButton() {
 	can := pick(a, func(v *view.View) bool { return v.Day.TasksID != "" && v.Day.Notice == nil })
 	ui.Show(func() bool { return can() && a.live() }, func() {
 		button("Add task", func() {
@@ -53,12 +50,13 @@ func (a *App) dayPage(z size) {
 	day := pick(a, func(v *view.View) view.Day { return v.Day })
 	a.orNotice(func() *view.Notice { return day().Notice }, func() {
 		a.fetchMonths()
-		// The month stands still at the foot: level with the lamps on a laptop, just above the folded ones on a phone.
-		foot, roomy := footing, z.Wide || z.H >= 700
-		if z.Folds {
-			foot = 4 + 8*z.tall()
+		// The month stands still at the foot, whatever is said above it.
+		foot, roomy := 4+8*z.tall(), z.H >= 700
+		high := z.Page - z.PageTop - z.Head - monthHigh - foot
+		const fewest = 3 // on the lowest windows the page scrolls
+		if z.Wide {
+			high = max(high, fewest*rowHigh)
 		}
-		high := z.Page - z.Head - monthHigh - foot
 		wrong := func() string {
 			if text := a.pages.unsent.Get(); text != "" {
 				return text
@@ -66,17 +64,23 @@ func (a *App) dayPage(z size) {
 			return day().Warn
 		}
 		rows := func() int {
-			free := high
+			free, least := high, fewest
 			if roomy {
 				free -= apart
 			}
-			if z.Wide || a.pages.adding.Get() {
+			if a.pages.adding.Get() {
 				free -= rowHigh
+				if z.Wide { // where the list cannot grow
+					least--
+				}
 			}
-			if z.Wide || a.pages.adding.Get() || wrong() != "" { // also the room for what may go wrong with it
+			if a.pages.adding.Get() || wrong() != "" { // also the room for what may go wrong with it
 				free -= warning
+				if z.Wide {
+					least--
+				}
 			}
-			return max(3, int(free/rowHigh)) // on the very shortest phones the page scrolls
+			return max(least, int(free/rowHigh))
 		}
 		above := func() ui.Element {
 			if z.Wide { // the month stays below it, however long it is
@@ -86,8 +90,8 @@ func (a *App) dayPage(z size) {
 		}
 		above().Children(func() {
 			a.items(day, rows, roomy)
-			ui.Show(func() bool { return day().TasksID != "" && a.pages.day.Get() == "" && (z.Wide || a.pages.adding.Get()) }, func() {
-				a.addField(func() string { return day().TasksID }, !z.Wide)
+			ui.Show(func() bool { return day().TasksID != "" && a.pages.day.Get() == "" && a.pages.adding.Get() }, func() {
+				a.addField(func() string { return day().TasksID })
 			})
 			ui.Show(func() bool { return wrong() != "" }, func() {
 				say(wrong, small, s.Regular, alarm).Style(s.Height(warning), s.Padding(4, 0, 0, 0), s.NoShrink(true))
@@ -133,8 +137,8 @@ func (a *App) items(day func() view.Day, most func() int, roomy bool) {
 		}
 		total, rows := len(events)+len(tasks), most()
 		if total > rows && !a.pages.all.Get() {
-			kept := tasks[:min(1, len(tasks))]
-			events = events[:min(len(events), rows-1-len(kept))]
+			kept := min(1, len(tasks), rows-1)
+			events = events[:min(len(events), rows-1-kept)]
 			tasks = tasks[:min(len(tasks), rows-1-len(events))]
 		}
 		for _, i := range events {
@@ -202,7 +206,7 @@ func (a *App) items(day func() view.Day, most func() int, roomy bool) {
 	})
 }
 
-func (a *App) addField(list func() string, focus bool) {
+func (a *App) addField(list func() string) {
 	add := func() {
 		if text := strings.TrimSpace(a.pages.draft.Peek()); text != "" {
 			a.host.Send(list(), home.Change{Add: &text}, false, func(err error) {
@@ -219,9 +223,7 @@ func (a *App) addField(list func() string, focus bool) {
 		say("+", 26, s.Regular, soft).Style(s.Width(24), s.TextAlign(s.Center), s.Margin(0, mark-24, 4, 0), s.NoShrink(true)).AccessHidden(true)
 		in := ui.TextInput(a.pages.draft).Placeholder("Add a task").MaxLength(200).OnSubmit(add)
 		in.Label("Add a task").Style(s.Grow(1), s.MinWidth(0), s.Height(rowHigh), s.Padding(0), s.Background(s.RGBA(0, 0, 0, 0)), s.BorderWidth(0), s.FontSize(normal))
-		if focus {
-			in.AutoFocus()
-		}
+		in.AutoFocus()
 		ui.Show(typed, func() {
 			button("Add", add).Style(pillLook, s.Height(rowHigh), s.Radius(22), s.Padding(0, 20), s.Margin(0, 0, 0, 8), s.NoShrink(true)).
 				Children(func() { say("Add", small, s.Regular, cream) })
@@ -307,17 +309,6 @@ func (a *App) calendar() {
 			})
 		}
 	})
-}
-
-// showDay turns the calendar to a date and chooses it.
-func (a *App) showDay(date string) {
-	t, err := time.Parse(time.DateOnly, date)
-	if err != nil {
-		return
-	}
-	now := a.today()
-	a.pages.turn.Set((t.Year()-now.Year())*12 + int(t.Month()-now.Month()))
-	a.pages.day.Set(date)
 }
 
 func (a *App) date(at, month, today func() time.Time, busy func() map[string]bool, wide, high float64) {

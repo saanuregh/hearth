@@ -123,8 +123,8 @@ func newRigOn(t *testing.T, network string) *rig {
 		Moods: []home.Mood{{ID: "late-film", Name: "Film", Sets: map[string]home.Settings{"lamp": {Level: new(20)}}}},
 		Plugs: []string{"pc", "router"}, Music: "music", Graphs: []home.Source{{Quantity: home.Power}},
 	}
-	panel := home.Screen{ID: "panel", Name: "Panel", Rows: screen.Rows[:1], Plugs: screen.Plugs}
-	c.Screens, c.Moods, c.Graphs = []home.Screen{screen, panel}, screen.Moods, screen.Graphs
+	hall := home.Screen{ID: "hall", Name: "Hall", Rows: screen.Rows[:1], Plugs: screen.Plugs, Kiosk: true}
+	c.Screens, c.Moods, c.Graphs = []home.Screen{screen, hall}, screen.Moods, screen.Graphs
 
 	var err error
 	apps := []login.App{{Provider: google.SignIn, ClientID: "id", Secret: "secret"}, {Provider: spotify.SignIn, ClientID: "id"}}

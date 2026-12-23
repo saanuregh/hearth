@@ -11,6 +11,15 @@ import (
 
 func (s *screen) has(name string) bool { return slices.Contains(s.names(), name) }
 
+func (s *screen) count(name string) (n int) {
+	for _, found := range s.names() {
+		if found == name {
+			n++
+		}
+	}
+	return n
+}
+
 func TestLampsFoldUnderAPage(t *testing.T) {
 	s := start(t, "evening", phoneW, phoneH)
 	s.press("Power 679 W")
@@ -91,10 +100,10 @@ func TestLampsStandOnTheirPages(t *testing.T) {
 // Nothing stays raised where there is nothing to fold.
 func TestRaisedLampsDoNotStay(t *testing.T) {
 	for how, change := range map[string]func(*screen){
-		"a phone turned sideways": func(s *screen) { s.Resize(phoneH, phoneW) },
-		"a jump of Back":          func(s *screen) { s.app.Back(0) },
-		"a lost connection":       func(s *screen) { s.app.SetLink(Lost) },
-		"a wide window":           func(s *screen) { s.Resize(1180, 760) },
+		"a window turned sideways": func(s *screen) { s.Resize(phoneH, phoneW) },
+		"a jump of Back":           func(s *screen) { s.app.Back(0) },
+		"a lost connection":        func(s *screen) { s.app.SetLink(Lost) },
+		"a wide window":            func(s *screen) { s.Resize(1180, 760) },
 	} {
 		s := start(t, "evening", phoneW, phoneH)
 		s.press("Power 679 W")
@@ -102,7 +111,7 @@ func TestRaisedLampsDoNotStay(t *testing.T) {
 		change(s)
 		s.settle()
 		layers := 0
-		if s.has("Back, Power") && !s.app.size.Peek().Wide {
+		if s.has("Back, Power") {
 			layers = 1 // the page is still open, beside the lamps
 		}
 		if s.app.lamps.raised.Peek() || !s.has("Main") || s.has("Put the lamps away") || s.host.opened != layers {
@@ -134,7 +143,7 @@ func TestLampsSlide(t *testing.T) {
 		}
 		before = at
 	}
-	if want := float32(s.app.size.Peek().Low); before != want {
+	if want := float32(s.app.size.Peek().Lamp); before != want {
 		t.Errorf("they came to rest at %.0f, not at %.0f", before, want)
 	}
 	for _, f := range s.layout(phoneW, phoneH) {

@@ -8,8 +8,8 @@ import (
 	"github.com/saanuregh/hearth/internal/view"
 )
 
-// lamps is where the lamps and moods of a phone are. They stand on the first screen and on the page of a lamp. Under every
-// other page they fold into a bar, which raises them over it.
+// lamps is where the music, the lamps and the moods of an upright window are. They stand on the first page and on the page of
+// a lamp. Under every other page they fold into a bar, which raises them over it.
 type lamps struct {
 	raised *ui.Signal[bool]
 	folded func() bool  // the bar stands in their place
@@ -25,7 +25,7 @@ func (a *App) foldLamps() {
 		switch {
 		case folded:
 			l.sunk.Set(1)
-		case a.size.Peek().Folds:
+		case !a.size.Peek().Wide:
 			l.sunk.Set(0)
 		default: // the window became one where they always stand
 			l.sunk.Jump(0)
@@ -36,7 +36,7 @@ func (a *App) foldLamps() {
 // covered reports whether the open page wants the room of the lamps.
 func (a *App) covered() bool {
 	page := a.place.Get().page
-	return a.size.Get().Folds && page != homePage && page != "light"
+	return !a.size.Get().Wide && page != homePage && page != "light"
 }
 
 // raise brings the folded lamps up over the page, or puts them away, and tells the outside what Back would close.
@@ -45,39 +45,48 @@ func (a *App) raise(up bool) {
 	a.host.Opened(a.layers())
 }
 
-// foldable places the page of a phone, the bar at its foot and the lamps, which slide between their place and below the
-// window. The page ends where they begin.
+// foldable places the page of an upright window, the bar at its foot and the second block, which slides between its place
+// and below the window. The page ends where that begins.
 func (a *App) foldable(z size) {
 	l := &a.lamps
-	below := z.H - z.Low
+	below := z.H - z.Touch
 	up := func() bool { return a.covered() && l.raised.Get() }
+	stands := derive(func() float64 { // where the page ends while nothing is folded
+		if a.place.Get().page == "light" {
+			return z.Beside
+		}
+		return z.Touch
+	})
 	page := ui.Box().Style(s.Position(s.Absolute), s.Left(px(z.X)), s.Top(0), s.Width(column), s.Overflow(s.Clip),
-		s.Height(derive(func() float32 { return px(min(z.Page, z.Low+below*float64(l.sunk.Get()))) })))
-	ui.Effect(func() { fadeFoot(page, up(), 60/z.Upper) })
+		s.Height(derive(func() float32 { return px(min(z.Page, stands()+below*float64(l.sunk.Get()))) })))
+	ui.Effect(func() { fadeFoot(page, up(), 60/z.Touch) })
 	page.Children(func() {
-		ui.DynamicOn(a.covered, func(covered bool) {
-			high := z.Upper
+		ui.DynamicOn(func() float64 {
+			if a.covered() {
+				return z.Page
+			}
+			return stands()
+		}, func(high float64) {
 			dim := func() float32 { return 1 }
-			if covered {
-				high = z.Page
+			if high == z.Page {
 				dim = func() float32 { return 0.35 + 0.65*l.sunk.Get() }
 			}
 			ui.Box().Style(s.Width(column), s.Height(px(high)), s.NoShrink(true), ui.LiveOpacity(dim)).
 				IgnoreInput(up).AccessHidden(up).Children(func() { a.page(z, high) })
 		})
 		ui.Show(up, func() {
-			button("Put the lamps away", func() { a.raise(false) }).Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(column), s.Height(px(z.Upper)), s.Pressed(s.Opacity(1)))
+			button("Put the lamps away", func() { a.raise(false) }).Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(column), s.Height(px(z.Touch)), s.Pressed(s.Opacity(1)))
 		})
 	})
-	a.refusal(z.X, func() float64 {
+	a.foot(z.X, func() view.Line { return a.told(false) }, func() float64 {
 		if l.folded() {
 			return z.Page
 		}
-		return z.Upper
+		return stands()
 	})
 	ui.Row().Style(s.Position(s.Absolute), s.Left(px(z.X+pad-6)), s.Top(px(z.H-barHigh-footing)), s.Width(inner+12), s.Height(barHigh),
 		s.Invisible(func() bool { return !l.folded() }), ui.LiveOpacity(l.sunk)).Children(a.bar)
-	a.low(z).Style(
+	a.touch(z).Style(
 		ui.LivePose(func() s.Transform { return s.Transform{Y: l.sunk.Get() * px(below)} }),
 		s.Invisible(derive(func() bool { return l.folded() && l.sunk.Get() >= 1 })),
 	).IgnoreInput(derive(func() bool { return l.sunk.Get() > 0 })) // a second touch of "Lamps" would switch the one that arrives there

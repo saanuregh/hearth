@@ -513,8 +513,9 @@ func TestQuestionGoesWithThePlug(t *testing.T) {
 
 func TestTaskThatIsNotTaken(t *testing.T) {
 	s := start(t, "evening", 1180, 760)
+	s.open(place{page: "day"})
 	s.host.refuse = errors.New("no answer")
-	s.Click("Add a task")
+	s.press("Add task")
 	s.Type("Water the plants")
 	s.Key(0, ui.KeyEnter)
 	s.settle()

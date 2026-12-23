@@ -12,6 +12,7 @@ import (
 	_ "image/jpeg" // album art
 	_ "image/png"
 	"net/url"
+	"strconv"
 	"strings"
 	"syscall/js"
 	"time"
@@ -22,16 +23,20 @@ import (
 	"github.com/saanuregh/hearth/internal/view"
 )
 
+const renewAgain = 10 * time.Minute
+
 // Client is the ui.Host of a browser.
 type Client struct {
 	app    *ui.App
 	stream stream
 	back   back
+	awake  awake
 
 	screen   string // which one the address names; "" is the first
 	accounts bool   // the address asks for the page of the accounts, and nobody showed it yet
 	build    string // of this page
-	newBuild bool   // the server holds another one
+	served   string // the build that the server holds; "" before it said so
+	resting  bool   // the first page stands there and nobody touches it
 	run      string // of the newest view
 	rev      uint64
 	arrival  func() // what the address asked for, done once with the first view
@@ -53,14 +58,16 @@ func (c *Client) Start() {
 		after(patience, func() { c.arrival = nil }) // a mood that comes much later surprises
 	}
 	c.back.start(c.app.Back)
+	c.hearTouches()
 	listen(document, "visibilitychange", func(js.Value) {
 		if visible() {
+			c.awake.ask()
 			c.stream.resume()
 			return
 		}
 		c.stream.close()
 		c.arrival = nil
-		if c.newBuild {
+		if c.outdated() {
 			reload()
 		}
 	})
@@ -137,13 +144,27 @@ func (c *Client) unreadable(data []byte) {
 	if json.Unmarshal(data, &v) != nil || v.Build == c.build {
 		return
 	}
-	c.newBuild = true
-	// Once for each build, because the browser may keep giving us the old page.
-	tried := window.Get("sessionStorage")
-	if tried.Call("getItem", "build").Equal(js.ValueOf(v.Build)) {
-		return
+	c.served = v.Build
+	c.renew()
+}
+
+// outdated reports whether the server holds another build than this page is.
+func (c *Client) outdated() bool { return c.served != "" && c.served != c.build }
+
+// renew loads the page anew for the build that the server holds. The browser may keep giving us the old page, so it tries
+// again only after a while.
+func (c *Client) renew() {
+	const build, at = "build", "tried"
+	last := window.Get("sessionStorage")
+	now := time.Now().UnixMilli()
+	if last.Call("getItem", build).Equal(js.ValueOf(c.served)) {
+		before, err := strconv.ParseInt(last.Call("getItem", at).String(), 10, 64)
+		if since := now - before; err == nil && since >= 0 && since < renewAgain.Milliseconds() {
+			return
+		}
 	}
-	tried.Call("setItem", "build", v.Build)
+	last.Call("setItem", build, c.served)
+	last.Call("setItem", at, strconv.FormatInt(now, 10))
 	reload()
 }
 
@@ -153,8 +174,10 @@ func (c *Client) show(v *view.View, first bool) {
 		return
 	}
 	c.run, c.rev = v.Run, v.Rev
-	c.newBuild = v.Build != c.build
+	c.served = v.Build
+	c.awake.want(v.Kiosk)
 	c.app.Show(v)
+	c.update()
 	if c.arrival != nil && !v.Choose {
 		c.arrival()
 		c.arrival, c.accounts = nil, false
@@ -234,10 +257,39 @@ func (c *Client) Choose(screen string) {
 	window.Get("location").Call("assign", "/?"+query.Encode())
 }
 
-// Tint gives the bar of the phone's clock the colour of the sky below it.
+// Tint gives the system's bar above the app the colour of the sky below it.
 func (c *Client) Tint(top look.RGB) {
 	document.Call("querySelector", "meta[name=theme-color]").Call("setAttribute", "content", top.String())
 }
 
 // Opened keeps one entry in the browser's history for each layer that is open, so that the system's Back closes it.
 func (c *Client) Opened(layers int) { c.back.want(layers) }
+
+// Resting hears whether nobody uses the screen.
+func (c *Client) Resting(is bool) {
+	c.resting = is
+	c.update()
+}
+
+// update takes a newer app where that disturbs nobody. A window that is never put away would keep the old one for good.
+func (c *Client) update() {
+	if c.resting && c.outdated() && c.stream.giveUp == nil {
+		c.renew()
+	}
+}
+
+// hearTouches tells the screens that somebody is there, at most once a second.
+func (c *Client) hearTouches() {
+	var told time.Time
+	used := js.FuncOf(func(js.Value, []js.Value) any {
+		c.awake.ask() // a finger counts for Safari when it is lifted
+		if time.Since(told) > time.Second {
+			told = time.Now()
+			c.app.Touched()
+		}
+		return nil
+	})
+	for _, name := range []string{"pointerdown", "pointermove", "pointerup", "wheel", "keydown", "input"} {
+		window.Call("addEventListener", name, used, map[string]any{"capture": true, "passive": true})
+	}
+}

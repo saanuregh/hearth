@@ -19,15 +19,13 @@
   {
    "left": "8:30 PM",
    "right": "Dinner",
-   "opens": "day",
-   "date": "2026-12-23"
+   "opens": "day"
   },
   {
    "left": "Tomorrow",
    "right": "Dentist",
    "end": "9:00 AM",
-   "opens": "day",
-   "date": "2026-12-24"
+   "opens": "day"
   }
  ],
  "numbers": [

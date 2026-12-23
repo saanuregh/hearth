@@ -75,6 +75,7 @@ in
             fileset = lib.fileset.unions [
               ./app.py
               ./phone.py
+              ./screens.py
             ];
           }
         }/app.py ${lib.getExe pkgs.hearth}

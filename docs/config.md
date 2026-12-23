@@ -1,7 +1,7 @@
 # Config
 
 One TOML file. `hearth check home.toml` finds unknown keys, unknown things and impossible moods, and lists the secrets the file
-needs. Whole examples are [`examples/home.toml`](../examples/home.toml) and, with rooms and two screens,
+needs. Whole examples are [`examples/home.toml`](../examples/home.toml) and, with rooms and three screens,
 [`examples/rooms.toml`](../examples/rooms.toml).
 
 ## `[home]`
@@ -156,7 +156,7 @@ left = { level = 60, color = "#ff8a62" }
 right = { level = 40, color = "#d08cf0" }
 
 [screen]
-rows = ["shelf"]
+lamps = ["shelf"]
 moods = ["evening"]
 ```
 
@@ -179,44 +179,71 @@ A mood cannot switch off a plug with `confirm`, nor touch one that is `locked`.
 
 ## `[screen]`
 
-What stands where. Everything is optional.
+What Hearth shows, on every device. Everything is optional.
+
+A screen has two halves: one to look at, and one to touch, with the music, the lamps and the moods. An upright window stacks them,
+a wide one puts them side by side. That follows the shape of the window alone.
 
 | Key | Meaning |
 | --- | --- |
 | `name` | what to call this screen where one chooses between several |
 | `room` | "Off" is for the lamps of this room. Without it, for the whole home |
-| `rows` | the big lamps on the first screen: things, groups or rooms, at most three |
+| `lamps` | the big lamps: things, groups or rooms, at most three. What only switches, such as a fan, may stand there too |
 | `moods` | the moods beside them, at most three. "Off" follows them |
-| `numbers` | the numbers on the first screen, at most three: `<thing>.<quantity>`, or `power` for all plugs together. Without any, the number of devices leads to their page |
+| `numbers` | the numbers on the first page, at most three: `<thing>.<quantity>`, or `power` for all plugs together. Without any, the number of devices leads to their page |
 | `graphs` | the graphs on the page of the sensors, from the top |
 | `plugs` | the order on the page Power. Plugs that are not named follow |
-| `music` | the player on the first screen |
+| `music` | the player above the lamps |
+| `top` | what stands large: `"temperature"` outside, or the `"time"`. Without it the temperature; the time on a kiosk and in a home without weather |
+| `calendar` | `false` hides events and tasks |
+| `kiosk` | `true` for a screen that nobody closes. See [below](#a-kiosk) |
 
 A purifier measures `temperature`, `humidity`, `pm25`, `filter` and `fan`. A plug with a `meter` measures `power`, `current` and
 `voltage`.
 
 ### `[screens.<id>]`
 
-More screens, such as one for a panel in the bedroom. They have the same keys, and `name` is needed. A screen takes nothing over
-from `[screen]`.
+More screens, for a certain device or use. They have the same keys, and `name` is needed.
 
 ```toml
-[screens.bedroom]
-name = "Bedroom"
+[screen]
+lamps = ["desk", "bed-lamp"]
+moods = ["evening"]
+
+[screens.hall]
+name = "Hall"
+kiosk = true
+
+[screens.bedside]
+name = "Bedside"
 room = "bedroom"
-rows = ["bed-lamp"]
+lamps = ["bed-lamp"]
 moods = ["sleep"]
+top = "time"
 
 [rooms.bedroom]
 name = "Bedroom"
+
+[moods.evening]
+name = "Evening"
+desk = { level = 45 }
 
 [moods.sleep]
 name = "Sleep"
 room = "bedroom"
 bed-lamp = { level = 5 }
 
+[things.desk]
+driver = "tuya-light"
+name = "Desk"
+address = "192.0.2.14"
+device = "tuya-device-id"
+version = "3.3"
+has = ["dim"]
+
 [things.bed-lamp]
 driver = "tuya-light"
+name = "Bed"
 room = "bedroom"
 address = "192.0.2.15"
 device = "tuya-device-id"
@@ -224,10 +251,32 @@ version = "3.3"
 has = ["dim"]
 ```
 
-- The address chooses the screen: this one is at `/?screen=bedroom`, and `[screen]` at `/`. `hearth check` prints the addresses. Add
-  Hearth to the home screen from there, and the app opens with that screen. The last line of **Devices** also changes it.
-- An address with an unknown name shows no lamps, but lets one choose.
-- A screen is not a permission. Whoever reaches Hearth can switch everything.
+- **A key that is left out comes from `[screen]`.** "Hall" has the lamps and the mood of `[screen]`. To have none, write `[]`, `""`
+  or `false`.
+- **A room brings its own lamps and moods.** A screen that names a `room` does not take those over, because they would reach beyond
+  the room. Everything else still comes from `[screen]`, so a screen for guests also needs `calendar = false`, `music = ""` and its own
+  `numbers`.
+- Lamps that are all in one room, with an "Off" for more than that, are a mistake. `room = ""` says that the whole home is meant.
+- A screen is not a permission. Whoever reaches Hearth can switch everything, and "Devices" leads to everything.
+
+**A device gets a screen by its address:** "Hall" is at `/?screen=hall`, and `[screen]` at `/`. `hearth check` prints the addresses. Open one
+on the device and install or bookmark Hearth there, and it always opens with that screen. The last line of **Devices** leads to the
+others. An address with an unknown name shows no lamps, but lets one choose; so change `name` as you like, and leave the id.
+
+### A kiosk
+
+`kiosk = true` is for a screen that nobody closes, such as a tablet on a wall:
+
+- The display stays on. For that the browser needs HTTPS, or `localhost`, and some devices refuse it on a low battery. Safari may want
+  one touch first, also after the app loaded itself anew, so on an iPad set Auto-Lock to Never instead.
+- It goes back to its first page a minute after the last touch.
+- Installed from the browser, it fills the whole display where the system allows it, as Android does.
+- The time stands large, unless `top` says otherwise.
+- It does not offer the other screens, so that nobody takes it off its own by accident. To change it, open another address on it.
+
+It does not dim the display at night; the device's own settings can.
+
+Every screen loads a new version of Hearth by itself, when it is out of sight or when nobody has touched its first page for a minute.
 
 ## The secrets file
 

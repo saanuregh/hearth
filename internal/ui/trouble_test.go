@@ -267,11 +267,12 @@ func TestGraphsHaveHonestEnds(t *testing.T) {
 	}
 }
 
-func TestMonthStaysOnALaptop(t *testing.T) {
+func TestMonthStaysInAWideWindow(t *testing.T) {
 	s := start(t, "busy", 1180, 760)
+	s.open(place{page: "day"})
 	still := s.find("30 December").UnclippedBounds
-	s.press("3 more")
-	s.picture("trouble-all-on-a-laptop")
+	s.press("6 more")
+	s.picture("trouble-all-wide")
 	if now := s.find("30 December").UnclippedBounds; now != still {
 		t.Errorf("all events move the month from %v to %v", still, now)
 	}
@@ -279,19 +280,40 @@ func TestMonthStaysOnALaptop(t *testing.T) {
 	s.want("January 2027")
 	s.press("Back to this month")
 	s.want("December 2026")
-	s.press("Later month")
-	s.Key(0, ui.KeyEscape)
-	s.settle()
-	s.want("December 2026")
-	s.want("3 more")
 }
 
-// On a laptop the line of an event chooses its day.
-func TestLineChoosesItsDay(t *testing.T) {
-	s := start(t, "evening", 1180, 760)
-	s.press("Tomorrow Dentist 9:00 AM")
-	s.wantNot("Year end party")
-	s.want("Dentist")
+// A page of a wide window covers the line that tells of trouble, so the trouble stands at its foot, over nothing.
+func TestTroubleStaysInSight(t *testing.T) {
+	s := start(t, "two-troubles", 1180, 760)
+	if n := s.count("Air is poor, and 1 more"); n != 1 {
+		t.Errorf("the first page says it %d times", n)
+	}
+	s.open(place{page: "day"})
+	if n := s.count("Air is poor, and 1 more"); n != 1 {
+		t.Fatalf("beside a page it stands %d times", n)
+	}
+	for _, f := range s.layout(1180, 760) {
+		t.Error(f)
+	}
+	s.press("Air is poor, and 1 more")
+	s.want("Needs attention")
+	if s.has("Air is poor, and 1 more") {
+		t.Error("the page of all troubles repeats them at its foot")
+	}
+	s.open(place{page: "day"})
+	s.app.SetLink(Starting)
+	s.settle()
+	if s.has("Air is poor, and 1 more") {
+		t.Error("without a connection it still tells of trouble")
+	}
+
+	for name, page := range map[string]place{"silent-neon": {page: "light", row: "mood"}, "trouble": {page: "room"}} {
+		s := start(t, name, 1180, 760)
+		s.open(page)
+		if told := s.app.told(true); told.Trouble {
+			t.Errorf("%s: the page about it says it again: %+v", name, told)
+		}
+	}
 }
 
 // The keys move every lamp from its own colour.
@@ -312,7 +334,7 @@ func TestKeysKeepTwoColours(t *testing.T) {
 func TestMouseIsAnswered(t *testing.T) {
 	s := start(t, "evening", 1180, 760)
 	s.open(place{page: "music"})
-	for _, name := range []string{"Room, 62% 26.5°", "Wed 23 Dec No rain, low 17°", "Work", "PC", "Next song"} {
+	for _, name := range []string{"Work", "PC", "Next song"} {
 		s.MoveTo(ui.Point{X: 2, Y: 2})
 		s.settle()
 		before := s.Image()
@@ -336,6 +358,7 @@ func TestMouseIsAnswered(t *testing.T) {
 // A chosen date stays readable under the mouse that chose it, and trouble stays yellow.
 func TestMouseKeepsColours(t *testing.T) {
 	s := start(t, "evening", 1180, 760)
+	s.open(place{page: "day"})
 	b := s.find("24 December").Bounds
 	at := ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2}
 	s.MoveTo(at)

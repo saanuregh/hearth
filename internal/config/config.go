@@ -75,9 +75,9 @@ type file struct {
 }
 
 type screen struct {
-	Name, Music                         string
-	Room                                *string
-	Rows, Moods, Numbers, Graphs, Plugs []string
+	Name, Room, Music, Top               string
+	Lamps, Moods, Numbers, Graphs, Plugs []string
+	Calendar, Kiosk                      bool
 }
 
 // Load reads and checks a config file.
@@ -104,7 +104,7 @@ func Parse(data []byte, kinds []home.Kind) (*Config, error) {
 		return nil, err
 	}
 	c := &checker{
-		file: f, kinds: map[string]home.Kind{}, out: &Config{Groups: map[string]Group{}, Accounts: map[string]Client{}},
+		file: f, written: writtenIn(meta), kinds: map[string]home.Kind{}, out: &Config{Groups: map[string]Group{}, Accounts: map[string]Client{}},
 		ids: map[string]string{"off": "the built-in mood", "name": "a key of moods"},
 	}
 	for _, k := range kinds {
@@ -127,6 +127,16 @@ func Parse(data []byte, kinds []home.Kind) (*Config, error) {
 		return nil, errors.New(strings.Join(c.mistakes, "\n"))
 	}
 	return c.out, nil
+}
+
+// writtenIn reports whether a key stands in the file. Like the decoder, it takes "Room" for "room".
+func writtenIn(meta toml.MetaData) func(key ...string) bool {
+	path := func(key []string) string { return strings.ToLower(strings.Join(key, "\x00")) }
+	all := map[string]bool{}
+	for _, key := range meta.Keys() {
+		all[path(key)] = true
+	}
+	return func(key ...string) bool { return all[path(key)] }
 }
 
 var valueInMessage = regexp.MustCompile(`'[^']*'|"(?:[^"\\]|\\.)*"|^\S+ is out of`)

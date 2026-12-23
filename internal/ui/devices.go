@@ -55,7 +55,8 @@ func (a *App) devicesPage(size) {
 	ui.Show(func() bool { return len(places()) == 0 }, func() { notice("Nothing here yet", "Lamps, plugs and sensors show here.") })
 
 	screens := pick(a, func(v *view.View) []view.ScreenLink { return v.Screens })
-	ui.Show(func() bool { return len(screens()) > 0 }, func() {
+	kiosk := pick(a, func(v *view.View) bool { return v.Kiosk }) // whoever passes by should not take it off its screen
+	ui.Show(func() bool { return len(screens()) > 0 && !kiosk() }, func() {
 		present := func() string {
 			for _, o := range screens() {
 				if o.On {
@@ -126,7 +127,7 @@ func sign(glyph string, c s.Color, wide float64) {
 }
 
 // screensPage offers every screen. It is all there is when the address names one that there is not.
-func (a *App) screensPage(z size) {
+func (a *App) screensPage(size) {
 	each(pick(a, func(v *view.View) []view.ScreenLink { return v.Screens }), func(_ int, o func() view.ScreenLink) {
 		button(func() string { return o().Name }, func() {
 			if !o().On { // it starts the app anew
@@ -139,9 +140,6 @@ func (a *App) screensPage(z size) {
 			icon(iconGo, 24, faint).Hidden(func() bool { return o().On })
 		})
 	})
-	if z.Wide {
-		return // a phone keeps the address with the icon; a laptop has a window for it
-	}
-	ui.Text("After choosing, add Hearth to the home screen again, so that it opens with this screen.").
+	ui.Text("Each screen has an address of its own. Install or bookmark Hearth again after choosing, so that it opens with this one.").
 		Style(s.FontSize(small), s.FixedLineHeight(23), s.TextColor(soft), s.Margin(18, 0, 0, 0), s.Width(s.Fill))
 }

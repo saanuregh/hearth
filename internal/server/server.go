@@ -23,7 +23,7 @@ const (
 	headerWithin  = 10 * time.Second
 	requestWithin = 15 * time.Second
 	answerWithin  = time.Minute      // the event stream sets its own
-	programWithin = 10 * time.Minute // for the 4 MB of the app on a slow phone
+	programWithin = 10 * time.Minute // for the 4 MB of the app on a slow device
 	idleFor       = 2 * time.Minute
 	stopWithin    = 2 * time.Second // also for connections that a browser opened ahead and never used
 )

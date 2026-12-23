@@ -99,8 +99,8 @@ name = "Film"
 light-mood-bar = { level = 20, color = "#a7a6ff" }
 light-mood-neon = { level = 15, color = "#a7a6ff" }
 
-[screen]                        # what stands where; at most three rows, moods and numbers
-rows = ["light-main", "mood"]
+[screen]                        # what stands where; at most three lamps, moods and numbers
+lamps = ["light-main", "mood"]
 moods = ["work", "evening", "film"]
 numbers = ["purifier.temperature", "purifier.pm25", "power"]
 graphs = ["purifier.temperature", "purifier.humidity", "purifier.pm25"] # on Room, from the top

@@ -7,8 +7,12 @@ purifier, calendar, weather and music, and serves one web app that a phone can i
 <img src="docs/pictures/home.png" width="240" alt="The first screen: weather, what comes next, the air, the power, the music, two lamps and three moods">
 <img src="docs/pictures/light.png" width="240" alt="A lamp's page: its colours, its whites and a fade">
 <img src="docs/pictures/power.png" width="240" alt="Power: what each plug uses now, today and this month">
+<br>
+<img src="docs/pictures/kiosk.png" width="728" alt="A wide window, on a kiosk: the time and what comes next on the left, the music, the lamps and the moods on the right">
 </p>
 
+- **One app on every device.** It fits any upright or wide window. The config can give a device a screen of its own, such as a kiosk
+  in the hall.
 - **One file is the whole configuration.** `hearth check` explains every mistake in it. On NixOS a mistake stops the build.
 - **One program, no database, no cloud of its own.** It uses about 30 MB of memory. Devices are spoken to directly on your
   network.
@@ -24,7 +28,8 @@ It does not do automations, voice, or more than one home. For a mood at a time o
 
     nix run github:saanuregh/hearth -- demo
 
-`demo --situation rooms` shows a home of three rooms, with a second screen at `/?screen=bedroom`.
+`demo --situation rooms` shows a home of three rooms, and two more screens of its own: `/?screen=hall`, a
+kiosk for the wall, and `/?screen=bedroom`.
 
 Or, on Linux with only Go installed:
 
@@ -33,7 +38,7 @@ Or, on Linux with only Go installed:
 Then open <http://127.0.0.1:8480>. The home in the demo is invented: simulated lamps, plugs, a purifier and accounts, behind
 the real drivers.
 
-On a laptop, 1 to 3 choose a mood, 0 switches the lamps off, space pauses the music, the arrow keys dim a chosen lamp, and Escape
+With a keyboard, 1 to 3 choose a mood, 0 switches the lamps off, space pauses the music, the arrow keys dim a chosen lamp, and Escape
 goes back.
 
 ## What it speaks

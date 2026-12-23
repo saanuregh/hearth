@@ -1,4 +1,4 @@
-# A home of three rooms, with a screen of its own for a panel in the bedroom. Every name, address and id here is invented.
+# A home of three rooms, with two more screens: one that hangs on a wall and one for the bedroom. Every name, address and id here is invented.
 # Try it with `hearth demo --situation rooms`.
 
 [home]
@@ -128,18 +128,22 @@ bed-main = { level = 5, white = 0.0 }
 [moods.home-off]                # it names no lamp and no room, so every lamp goes off
 name = "Home off"
 
-[screen]                        # what a phone or laptop shows, unless its address names another screen
+[screen]                        # what every device shows, unless its address names another screen
 name = "Whole home"
-rows = ["living", "kitchen", "bedroom"]
+lamps = ["living", "kitchen", "bedroom"]
 moods = ["evening", "film"]
 numbers = ["purifier.temperature", "purifier.pm25", "power"]
 graphs = ["purifier.temperature", "purifier.humidity", "purifier.pm25"]
 music = "spotify"
 
-[screens.bedroom]               # /?screen=bedroom
+[screens.hall]                  # /?screen=hall: the same, on a wall
+name = "Hall"
+kiosk = true                    # nobody closes it: a large clock, always on, and back to the first page by itself
+
+[screens.bedroom]               # /?screen=bedroom: a room brings its own lamps and moods, the rest comes from [screen]
 name = "Bedroom"
 room = "bedroom"                # "Off" is for this room
-rows = ["bed-main", "bed-reading"]
+lamps = ["bed-main", "bed-reading"]
 moods = ["sleep", "home-off"]
 numbers = ["purifier.temperature", "purifier.pm25"]
-graphs = ["purifier.temperature", "purifier.humidity", "purifier.pm25"]
+top = "time"

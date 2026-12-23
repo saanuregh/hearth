@@ -332,15 +332,17 @@ var situations = map[string]func(*World){
 		w.rooms()
 		w.Screens = []home.Screen{{}, {ID: "bedroom", Name: "Bedroom"}}
 	},
-	"bedroom-panel": func(w *World) {
+	"bedroom-screen": func(w *World) {
 		w.rooms()
 		w.Screen = home.Screen{
-			ID: "bedroom", Name: "Bedroom", Room: "bedroom", Plugs: w.Screen.Plugs,
+			ID: "bedroom", Name: "Bedroom", Room: "bedroom", Time: true, Plugs: w.Screen.Plugs,
 			Rows:  []home.Row{{ID: "bed-main", Name: "Main", Things: []string{"bed-main"}}, {ID: "bed-reading", Name: "Reading", Things: []string{"bed-reading"}}},
 			Moods: []home.Mood{{ID: "sleep", Name: "Sleep", Room: "bedroom", Sets: map[string]home.Settings{"bed-main": Lit(5, Warm)}}, {ID: "home-off", Name: "Home off"}},
 		}
 		w.Screens = []home.Screen{{Name: "Whole home"}, w.Screen}
 	},
+	"kiosk":       func(w *World) { w.Screen.Time, w.Screen.Kiosk = true, true },
+	"no-calendar": func(w *World) { w.Screen.NoCalendar, w.Screen.Music = true, "" },
 	"unsaved":     func(w *World) { w.Unsaved = true },
 	"filter-door": func(w *World) { w.Get("purifier").State.Fault = "filter door is open" },
 }

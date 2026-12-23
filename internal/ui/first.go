@@ -2,6 +2,7 @@ package ui
 
 import (
 	"image"
+	"math"
 	"strings"
 
 	s "github.com/egoist/mygo/style"
@@ -23,22 +24,21 @@ func faded(img *image.RGBA, full bool) *image.RGBA {
 	return img
 }
 
-// first is what one looks at on the first screen: the weather, three lines, three numbers and the music.
+// first is what one looks at on the first page: the weather, three lines and three numbers.
 func (a *App) first(z size) {
 	ui.Column().Style(s.Width(s.Fill), s.Padding(px(z.Top), pad, 0, pad), s.NoShrink(true)).Children(func() {
 		a.sky(z)
+		ui.Box().Style(s.Height(px(z.Gap1)), s.NoShrink(true))
 		for i := range 3 {
 			a.lineOf(i, z)
 		}
-		ui.Row().Style(s.Margin(px(z.Gap1), 0, 0, 0), s.Align(s.Start)).Children(func() {
+		ui.Row().Style(s.Margin(px(z.Gap2), 0, 0, 0), s.Align(s.Start)).Children(func() {
 			each(pick(a, func(v *view.View) []view.Number { return v.Numbers }), func(_ int, n func() view.Number) { a.number(n) })
-		})
-		ui.Show(func() bool { return a.view.Get().Music != nil }, func() {
-			ui.Row().Style(s.Margin(px(z.Gap2), 0, 0, 0), s.Height(hit)).Children(func() { a.player() })
 		})
 	})
 }
 
+// sky is the top of the first screen: the temperature outside or the time, and the sun or moon.
 func (a *App) sky(z size) {
 	sky := derive(func() *view.Sky {
 		if a.live() {
@@ -46,46 +46,66 @@ func (a *App) sky(z size) {
 		}
 		return nil
 	})
+	temperature := func() string {
+		if now := sky(); now != nil {
+			return now.Temp
+		}
+		return "–"
+	}
+	// weather is the button that holds the sun.
+	weather := func() ui.Element {
+		return button(func() string { return or(sky()).Word + ", " + or(sky()).Temp }, func() { a.toggle(view.OpensWeather) }).
+			Style(s.Position(s.Absolute), s.Overflow(s.Visible))
+	}
 	ui.Box().Style(s.Height(px(z.Sky)), s.NoShrink(true)).Children(func() {
-		ui.Text(func() string {
-			if now := sky(); now != nil {
-				return now.Temp
-			}
-			return "–"
-		}).Style(s.Font(clockFamily), s.FontSize(px(z.Big)), s.FixedLineHeight(px(z.Big)), s.NoWrap(true))
-		ui.Show(func() bool { return sky() != nil }, func() {
-			const box = 112
-			var picture *ui.Bitmap
-			var el ui.Element
-			top := -4 + 10*z.tall()
-			high := min(box, z.Sky-top) // it ends where the first line begins
-			button(func() string {
-				if now := sky(); now != nil {
-					return now.Word + ", " + now.Temp
-				}
-				return ""
-			}, func() { a.toggle(view.OpensWeather) }).Ref(&el).
-				Style(s.Position(s.Absolute), s.Right(-8), s.Top(px(top)), s.Width(box), s.Height(px(high)), s.Overflow(s.Visible)).
-				Draw(func(p *ui.Painter, r ui.Rect) {
-					now := ui.Untrack(sky)
-					if now == nil {
-						return
-					}
-					if picture == nil {
-						scale := min(3, float64(p.Scale())*float64(z.Zoom))
-						picture = ui.NewBitmap(look.Heaven(z.Moon, look.Sky(now.Kind), a.view.Peek().Night, now.Moon, now.Waning, scale))
-					}
-					wide := px(z.Moon * look.SkyBox)
-					p.Image(picture, ui.Rect{X: r.X + (r.W-wide)/2, Y: r.Y + (r.H-wide)/2, W: wide, H: wide}, ui.FillBox)
+		ui.DynamicOn(pick(a, func(v *view.View) bool { return v.Time }), func(time bool) {
+			if time {
+				a.bigClock(z)
+				// The sun and the temperature share the height of the clock.
+				const wide = 72
+				sun := math.Round(z.Sky * 0.46)
+				ui.Show(func() bool { return sky() != nil }, func() {
+					weather().Style(s.Right(0), s.Top(0), s.Width(wide), s.Height(px(z.Sky)), s.Direction(s.Vertical), s.Align(s.End), s.Justify(s.SpaceBetween)).Children(func() {
+						a.heaven(ui.Box().Style(s.Width(px(sun)), s.Height(px(sun)), s.Overflow(s.Visible)), sky, sun, z.Zoom)
+						figureText(temperature, z.Sky*0.4)
+					})
+				}, func() {
+					figureText("–", z.Sky*0.4).Style(s.Position(s.Absolute), s.Right(0), s.Bottom(0))
 				})
-			night := pick(a, func(v *view.View) bool { return v.Night })
-			ui.Effect(func() {
-				sky()
-				night()
-				picture = nil
-				el.Repaint()
+				return
+			}
+			ui.Text(temperature).Style(s.Font(clockFamily), s.FontSize(px(z.Big)), s.FixedLineHeight(px(z.Big)), s.NoWrap(true))
+			ui.Show(func() bool { return sky() != nil }, func() {
+				const box = 112
+				top := -4 + 10*z.tall()
+				high := min(box, z.Sky-top) // it ends where the first line begins
+				a.heaven(weather().Style(s.Right(-8), s.Top(px(top)), s.Width(box), s.Height(px(high))), sky, z.Moon, z.Zoom)
 			})
 		})
+	})
+}
+
+// heaven draws the sun or moon, so wide, in the middle of an element.
+func (a *App) heaven(el ui.Element, sky func() *view.Sky, moon float64, zoom float32) {
+	var picture *ui.Bitmap
+	el.Draw(func(p *ui.Painter, r ui.Rect) {
+		now := ui.Untrack(sky)
+		if now == nil {
+			return
+		}
+		if picture == nil {
+			scale := min(3, float64(p.Scale())*float64(zoom))
+			picture = ui.NewBitmap(look.Heaven(moon, look.Sky(now.Kind), a.view.Peek().Night, now.Moon, now.Waning, scale))
+		}
+		wide := px(moon * look.SkyBox)
+		p.Image(picture, ui.Rect{X: r.X + (r.W-wide)/2, Y: r.Y + (r.H-wide)/2, W: wide, H: wide}, ui.FillBox)
+	})
+	night := pick(a, func(v *view.View) bool { return v.Night })
+	ui.Effect(func() {
+		sky()
+		night()
+		picture = nil
+		el.Repaint()
 	})
 }
 
@@ -111,7 +131,7 @@ func (a *App) lineOf(i int, z size) {
 	})
 	ui.DynamicOn(func() bool { return line().Trouble }, func(trouble bool) {
 		if trouble {
-			a.band(line, 6*(1-z.tall())) // on a short phone the numbers are close
+			a.band(line, 6*(1-z.tall())) // in a low window the numbers are close
 			return
 		}
 		a.row(line)
@@ -120,10 +140,9 @@ func (a *App) lineOf(i int, z size) {
 
 func (a *App) row(at func() view.Line) {
 	none := func() bool { return at().Opens == "" }
-	open := a.isOpen(func() view.Opens { return at().Opens })
-	button(func() string { l := at(); return strings.TrimSpace(l.Left + " " + l.Right + " " + l.End) }, func() { a.openLine(at()) }).
+	button(func() string { l := at(); return strings.TrimSpace(l.Left + " " + l.Right + " " + l.End) }, func() { a.toggle(at().Opens) }).
 		Disabled(none).Style(s.Height(rowHigh), s.Width(s.Fill), s.Align(s.Baseline), s.Padding(11, 0, 0, 0), s.When(none, s.Cursor(s.CursorDefault))).Children(func() {
-		say(func() string { return at().Left }, small, s.Regular, soft).Style(s.Width(step), s.NoShrink(true), tinted(open, cream))
+		say(func() string { return at().Left }, small, s.Regular, soft).Style(s.Width(step), s.NoShrink(true))
 		cut(func() string { return at().Right }, large, s.Medium, cream)
 		say(func() string {
 			if end := at().End; end != "" {
@@ -133,21 +152,6 @@ func (a *App) row(at func() view.Line) {
 		}, large, s.Medium, cream).Style(s.NoShrink(true))
 		arrow().Hidden(none).Style(s.NoShrink(true))
 	})
-}
-
-// isOpen reports on a laptop whether a page stands on the right.
-func (a *App) isOpen(opens func() view.Opens) func() bool {
-	return func() bool { return a.size.Get().Wide && a.place.Get().page == string(opens()) }
-}
-
-// openLine opens the page of a line. On a laptop the calendar is often there already, and then shows the day of the event.
-func (a *App) openLine(l view.Line) {
-	if a.size.Peek().Wide && l.Opens == view.OpensDay && l.Date != "" {
-		a.open(place{page: string(view.OpensDay)})
-		a.showDay(l.Date)
-		return
-	}
-	a.toggle(l.Opens)
 }
 
 // band is a line of trouble. It can be drawn a little lower than a finger needs.
@@ -182,7 +186,7 @@ func (a *App) number(n func() view.Number) {
 		Style(s.Width(step), s.Direction(s.Vertical), s.Align(s.Start), s.Padding(4, 0, 0, 0), s.Height(numberHigh)).Children(func() {
 		figureText(value, figure).Style(s.Margin(0, 0, 10, -2), tinted(func() bool { return n().Alarm && !dead() }, alarm))
 		ui.Row().Children(func() {
-			cut(under, small, s.Regular, soft).Style(tinted(a.isOpen(func() view.Opens { return n().Opens }), cream))
+			cut(under, small, s.Regular, soft)
 			arrow().Style(s.NoShrink(true)).Hidden(dead)
 		})
 	})

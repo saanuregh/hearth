@@ -77,19 +77,17 @@ func (a *App) head(title func() string, z size, back func(), extra ...func()) {
 				cut(title, 25, s.Semibold, cream)
 			})
 		}
-		for _, more := range extra {
-			more()
-		}
+		ui.Row().Style(s.NoShrink(true)).Children(func() {
+			for _, more := range extra {
+				more()
+			}
+			a.titleClock()
+		})
 	})
 }
 
-// home is where the title of a page leads; nil on the page a laptop always shows.
-func (a *App) home() func() {
-	if a.place.Peek().page == a.rest() {
-		return nil
-	}
-	return func() { a.open(place{page: homePage}) }
-}
+// home leads to the first page.
+func (a *App) home() { a.open(place{page: homePage}) }
 
 // notice stands in place of a page's content.
 func notice[V, W ui.StringValue](title V, text W, more ...func()) {

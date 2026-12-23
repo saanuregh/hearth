@@ -24,24 +24,27 @@ func (a *App) View() {
 	a.c.SetThemes(theme(), theme())
 	window := a.c.Size()
 	first := window.Peek()
-	a.size = ui.NewSignal(sizeOf(float64(first.Width), float64(first.Height)))
-	a.place = ui.NewSignal(place{page: a.rest()})
+	a.size = ui.NewSignal(sizeOf(float64(first.Width), float64(first.Height), true))
+	a.place = ui.NewSignal(place{page: homePage})
 	a.foldLamps()
-	measure := func(w ui.Size) {
+	type shape struct {
+		ui.Size
+		music bool
+	}
+	ui.Watch(func() shape {
+		return shape{window.Get(), a.view.Get().Music != nil || a.view.Get().Run == ""} // most homes have it
+	}, func(w, _ shape) {
 		zoom := float64(ui.Untrack(a.c.Zoom)) // Size is in zoomed pixels
-		z := sizeOf(math.Round(float64(w.Width)*zoom), math.Round(float64(w.Height)*zoom))
-		wide := a.size.Peek().Wide
+		z := sizeOf(math.Round(float64(w.Width)*zoom), math.Round(float64(w.Height)*zoom), w.music)
 		a.size.Set(z)
 		a.c.SetZoom(z.Zoom)
-		if z.Wide != wide {
-			a.place.Set(place{page: a.rest()})
-		}
-		if z.Wide != wide || !z.Folds && a.lamps.raised.Peek() {
+		if z.Wide && a.lamps.raised.Peek() {
 			a.raise(false)
 		}
-	}
-	ui.Watch(window.Get, func(w, _ ui.Size) { measure(w) })
+	})
 
+	a.clock.start(a)
+	a.alone.start(a)
 	a.shortcuts()
 	ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip), s.Background(night)).Children(func() {
 		a.wall()
@@ -67,34 +70,46 @@ func (a *App) screen(z size) {
 			})
 			return
 		}
-		a.halves(z)
+		a.blocks(z)
 	})
 }
 
-// halves places the first screen and the open page.
-func (a *App) halves(z size) {
-	part := func(x, high float64, fill func()) {
-		ui.Box().Style(s.Position(s.Absolute), s.Left(px(x)), s.Top(0), s.Width(column), s.Height(px(high))).Children(fill)
-	}
-	switch {
-	case z.Folds:
+// blocks places what one looks at and what one touches.
+func (a *App) blocks(z size) {
+	if !z.Wide {
 		a.foldable(z)
 		return
-	case z.Wide:
-		part(z.X, z.Upper, func() { a.first(z) })
-		a.low(z) // before the page, for Tab
-		part(z.X+column+gutter, z.H, func() { a.page(z, z.H) })
-	default:
-		part(z.X, z.H, func() { a.page(z, z.H) })
-		a.refusal(z.X, func() float64 { return z.H })
-		a.low(z)
 	}
+	told := derive(func() view.Line { return a.told(true) }) // the page leaves the foot of its place to it
+	ui.Box().Style(s.Position(s.Absolute), s.Left(px(z.X)), s.Top(0), s.Width(column), s.Height(func() s.Length {
+		if told().Trouble {
+			return s.Px(px(z.Page - rowHigh - 16))
+		}
+		return s.Px(px(z.Page))
+	})).Children(func() { a.page(z, z.Page) })
+	a.foot(z.X, told, func() float64 { return z.Page })
+	a.touch(z)
 }
 
-// refusal says over the foot of a page that something was not done. The first screen has a line for it.
-func (a *App) refusal(x float64, foot func() float64) {
-	line := func() view.Line { return a.notDone() }
-	ui.Show(func() bool { return line().Trouble && a.place.Get().page != homePage }, func() {
+// told is what an open page has to say at its foot, because it covers the first one, which has a line for it: that something
+// was not done, or else trouble.
+func (a *App) told(trouble bool) view.Line {
+	here := a.place.Get()
+	if here.page == homePage {
+		return view.Line{}
+	}
+	if refused := a.notDone(); refused.Trouble {
+		return refused
+	}
+	if l := or(a.view.Get().Lines[2]); trouble && l.Trouble && a.live() && !here.shows(l.Opens) {
+		return l
+	}
+	return view.Line{}
+}
+
+// foot shows a line at the foot of a block while it tells of trouble.
+func (a *App) foot(x float64, line func() view.Line, foot func() float64) {
+	ui.Show(func() bool { return line().Trouble }, func() {
 		ui.Box().Style(s.Position(s.Absolute), s.Left(px(x+pad)), s.Width(inner), s.Top(func() s.Length { return s.Offset(px(foot() - rowHigh - 8)) })).
 			Children(func() { a.band(line, 0) })
 	})
@@ -107,7 +122,7 @@ func (a *App) notDone() view.Line {
 	return view.Line{}
 }
 
-// page shows the open page, or the first screen on a phone, in a part of the window that is so high.
+// page shows the open page, or the first one, in a part of the window that is so high.
 func (a *App) page(z size, high float64) {
 	ui.DynamicOn(a.place.Get, func(p place) {
 		if p.page == homePage {
@@ -116,9 +131,10 @@ func (a *App) page(z size, high float64) {
 		}
 		body, title := a.pageOf(p)
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+			ui.Box().Style(s.Height(px(z.PageTop)), s.NoShrink(true))
 			title(z)
-			scrolling(high-z.Head).Style(s.Grow(1), s.MinHeight(0), s.Margin(-ring, 0, 0, 0)).Children(func() {
-				covered := func() bool { return a.refused.Get() != "" } // so that what the band covers can be scrolled out
+			scrolling(high-z.PageTop-z.Head).Style(s.Grow(1), s.MinHeight(0), s.Margin(-ring, 0, 0, 0)).Children(func() {
+				covered := func() bool { return !z.Wide && a.refused.Get() != "" } // so that what the band covers can be scrolled out
 				ui.Column().Style(s.Padding(ring, pad, 4, pad), s.NoShrink(true), s.When(covered, s.Padding(ring, pad, rowHigh+16, pad))).Children(func() {
 					ui.DynamicOn(a.live, func(live bool) {
 						if live {
@@ -144,9 +160,17 @@ func (a *App) rows() []view.Row {
 	return out
 }
 
-// low is what one touches: the lamps and the moods.
-func (a *App) low(z size) ui.Element {
-	return ui.Row().Style(s.Position(s.Absolute), s.Left(px(z.LowX+pad)), s.Top(px(z.Low)), s.Width(inner), s.Align(s.Start)).Children(func() { a.lampsAndMoods(z) })
+// touch is what one touches: the music, the lamps and the moods.
+func (a *App) touch(z size) ui.Element {
+	return ui.Column().Style(s.Position(s.Absolute), s.Left(px(z.TouchX+pad)), s.Top(px(z.Touch)), s.Width(inner)).Children(func() {
+		if z.Music {
+			gone := func() bool { return a.place.Get().page == "light" && !z.Wide && z.Beside > z.Touch }
+			ui.Row().Style(s.Height(px(z.Lamp-z.Touch)), s.Align(s.Start), s.NoShrink(true), s.Invisible(gone)).Children(func() {
+				ui.Row().Style(s.Width(s.Fill), s.Height(hit)).Children(func() { a.player() })
+			})
+		}
+		ui.Row().Style(s.Width(s.Fill), s.Align(s.Start)).Children(func() { a.lampsAndMoods(z) })
+	})
 }
 
 func (a *App) lampsAndMoods(z size) {
@@ -286,12 +310,12 @@ func (a *App) wall() {
 			if f.lit == 0 || f.level == 0 {
 				continue
 			}
-			foot := at.size.Low + lamp.H - lamp.Pad
+			foot := at.size.Lamp + lamp.H - lamp.Pad
 			bottom := foot - lamp.Width()/2
 			run := max(0, lamp.Height(f.level)-lamp.Width()) / float64(f.n)
 			for n, light := range f.all() {
 				gleams = append(gleams, look.Gleam{
-					X:   at.size.LowX + pad + float64(i)*(lamp.W+lamp.Gap) + lamp.W/2,
+					X:   at.size.TouchX + pad + float64(i)*(lamp.W+lamp.Gap) + lamp.W/2,
 					Top: bottom - run*float64(n+1), Bottom: bottom - run*float64(n), Reach: lamp.W * 0.72,
 					Color: light.Color, Strength: 0.07 * (0.45 + f.level/100) / float64(f.n),
 				})
@@ -307,7 +331,7 @@ func (a *App) wall() {
 		at.rows = [3]flame{}
 		if plain == nil || at != plainOf {
 			plain, plainOf = nil, at
-			if at.size.Folds {
+			if !at.size.Wide {
 				plain = draw(nil)
 			}
 			under.Repaint()

@@ -161,10 +161,7 @@ func (a *App) chartBody(z size) {
 func (a *App) chartPicture(z size, shown func() view.Chart) {
 	const ends, wide = 44.0, inner - 44.0
 	high := 138.0
-	switch {
-	case z.Wide:
-		high = 230
-	case z.Folds && z.H < 700:
+	if !z.Wide && z.H < 700 {
 		high -= rowHigh // for one row more below it
 	}
 	touch := a.pages.chart.touch

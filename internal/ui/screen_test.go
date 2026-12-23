@@ -36,6 +36,7 @@ type outside struct {
 	signIn    string
 	chosen    *string
 	opened    int
+	resting   bool
 	top       look.RGB
 	broken    error // for months
 	refuse    error // for changes
@@ -181,6 +182,7 @@ func (o *outside) SignIn(account string) { o.signIn = account }
 func (o *outside) Choose(screen string)  { o.chosen = &screen }
 func (o *outside) Opened(layers int)     { o.opened = layers }
 func (o *outside) Tint(top look.RGB)     { o.top = top }
+func (o *outside) Resting(is bool)       { o.resting = is }
 
 // screen is the app under test in a window without a display.
 type screen struct {
@@ -260,20 +262,25 @@ func TestPictures(t *testing.T) {
 		s.open(p)
 		s.picture("page-" + p.page + p.row)
 	}
-	for _, name := range []string{"rooms", "bedroom-panel"} {
+	for _, name := range []string{"rooms", "bedroom-screen"} {
 		s = start(t, name, phoneW, phoneH)
 		for _, p := range []place{{page: "devices"}, {page: "screens"}, {page: "room"}, {page: "light", row: "bed-main"}, {page: "light", row: "bedroom"}} {
 			s.open(p)
 			s.picture(name + "-" + p.page + p.row)
 		}
 	}
+	s = start(t, "kiosk", phoneW, phoneH)
+	for _, p := range pagesShown {
+		s.open(p)
+		s.picture("kiosk-" + p.page + p.row)
+	}
 	s = start(t, "rooms", 1180, 760)
 	s.open(place{page: "devices"})
-	s.picture("laptop-rooms")
+	s.picture("wide-rooms")
 	s = start(t, "evening", 1180, 760)
-	s.picture("laptop")
+	s.picture("wide")
 	s.open(place{page: "room"})
-	s.picture("laptop-room")
+	s.picture("wide-room")
 }
 
 // The sky comes with the first view and not a moment later, also after the connection was lost.

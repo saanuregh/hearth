@@ -5,6 +5,7 @@
  "now": "2026-12-23T19:42:00+07:00",
  "offset": 25200,
  "night": true,
+ "time": true,
  "sky": {
   "kind": "clear",
   "moon": 1,
@@ -20,15 +21,13 @@
   {
    "left": "8:30 PM",
    "right": "Dinner",
-   "opens": "day",
-   "date": "2026-12-23"
+   "opens": "day"
   },
   {
    "left": "Tomorrow",
    "right": "Dentist",
    "end": "9:00 AM",
-   "opens": "day",
-   "date": "2026-12-24"
+   "opens": "day"
   }
  ],
  "numbers": [

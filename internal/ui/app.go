@@ -33,6 +33,8 @@ type Host interface {
 	Tint(look.RGB)
 	// Opened says how many layers lie over the first screen: a page, and lamps raised over it. The system's Back closes one.
 	Opened(layers int)
+	// Resting says whether the first page stands there and nobody has touched it for a while.
+	Resting(is bool)
 }
 
 // Link is how the connection to the hub stands.
@@ -53,6 +55,11 @@ type place struct {
 
 func (p place) same(o place) bool { return p.page == o.page && p.row == o.row }
 
+// shows reports whether something the view points to is this place.
+func (p place) shows(o view.Opens) bool {
+	return string(o) == p.page || p.page == "light" && o == view.OpensLight+view.Opens(p.row)
+}
+
 const homePage = "home"
 
 // App is the screens and their state. Its exported methods may be called from any goroutine once Mounted was called back.
@@ -68,7 +75,8 @@ type App struct {
 	lamps lamps
 	held  *ui.Signal[map[string]home.Change] // what a finger says, by key, until the hub agrees
 	slow  *ui.Signal[map[string]bool]        // where the hub takes its time
-	skew  time.Duration                      // the hub's clock minus ours
+	said  time.Time                          // the hub's clock with the newest view
+	heard time.Time                          // and ours
 
 	refused *ui.Signal[string] // the name of what the hub did not do; "" is nothing
 	forgive func()             // stops the timer that forgets it
@@ -79,6 +87,9 @@ type App struct {
 	pages   pageState
 
 	reload func() // stops the timer that loads the graphs or the chart again
+
+	clock clock
+	alone alone
 }
 
 // New makes the screens. mounted is called on the main thread when they are ready for Show.
@@ -103,7 +114,7 @@ func Fonts() error { return registerFonts() }
 // Show takes a newer view.
 func (a *App) Show(v *view.View) {
 	a.c.Post(func() {
-		a.skew = v.Now.Sub(a.c.Now())
+		a.said, a.heard = v.Now, a.c.Now()
 		a.view.Set(v)
 		a.link.Set(Connected)
 	})
@@ -115,8 +126,8 @@ func (a *App) SetLink(l Link) {
 		a.link.Set(l)
 		if l != Connected {
 			a.held.Set(map[string]home.Change{})
-			if l == Lost && !a.size.Peek().Wide {
-				a.open(place{page: homePage})
+			if l == Lost {
+				a.home()
 			}
 		}
 	})
@@ -132,7 +143,7 @@ func (a *App) close(left int) {
 		return
 	}
 	for a.depth(here) > left {
-		if here.from == nil || a.size.Peek().Wide {
+		if here.from == nil {
 			here = place{page: homePage}
 			break
 		}
@@ -141,12 +152,12 @@ func (a *App) close(left int) {
 	a.open(here)
 }
 
-// depth counts the pages from the first screen to a place. A laptop shows home beside the page, so there it is one step.
+// depth counts the pages from the first one to a place.
 func (a *App) depth(p place) int {
 	switch {
-	case p.page == a.rest() || p.page == homePage:
+	case p.page == homePage:
 		return 0
-	case p.from == nil || a.size.Peek().Wide:
+	case p.from == nil:
 		return 1
 	}
 	return 1 + a.depth(*p.from)
@@ -180,21 +191,8 @@ func (a *App) Accounts(problem string) {
 	})
 }
 
-// rest is the page a laptop always shows, and the first screen elsewhere.
-func (a *App) rest() string {
-	if a.size.Peek().Wide {
-		return string(view.OpensDay)
-	}
-	return homePage
-}
-
-// open goes to a page. The first screen is the rest page on a laptop.
 func (a *App) open(p place) {
-	if p.page == homePage {
-		p.page = a.rest()
-	}
 	if p.same(a.place.Peek()) {
-		a.pages.reset() // the page of a laptop stays open, but as it was at first
 		a.raise(false)
 		return
 	}
@@ -234,7 +232,7 @@ func (a *App) follow(o view.Opens, called string) {
 // behind is the place that what it opens leads back to. From one chart to the next it stays the same.
 func (a *App) behind() *place {
 	switch here := a.place.Peek(); here.page {
-	case a.rest(), homePage:
+	case homePage:
 		return nil
 	case chartPage:
 		return here.from
@@ -245,7 +243,13 @@ func (a *App) behind() *place {
 
 func (a *App) live() bool { return a.link.Get() == Connected }
 
-func (a *App) now() time.Time { return a.c.Now().Add(a.skew) }
+// now goes on from what the hub said, by the time that passed since, so that a device may set its clock meanwhile.
+func (a *App) now() time.Time {
+	if a.said.IsZero() {
+		return a.c.Now()
+	}
+	return a.said.Add(a.c.Now().Sub(a.heard))
+}
 
 // pick follows one part of the view and wakes its readers only when that part changes.
 func pick[T any](a *App, part func(*view.View) T) func() T {

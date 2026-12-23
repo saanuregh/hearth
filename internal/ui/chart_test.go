@@ -118,7 +118,8 @@ func TestChartWithKeysAndMouse(t *testing.T) {
 	s.Key(0, ui.KeyLeft)
 	s.want("7:35 PM")
 	s.Key(0, ui.KeyEscape)
-	s.want("Coming up")
+	s.settle()
+	s.want("Dinner")
 }
 
 // While the hub does not answer the last chart stays, and says so. A late answer to an old question is dropped.
@@ -199,5 +200,5 @@ func TestChartPictures(t *testing.T) {
 	s := start(t, "evening", 1180, 760)
 	s.app.openChart("purifier.temperature", "", home.SpanMonth)
 	s.settle()
-	s.picture("chart-laptop")
+	s.picture("chart-wide")
 }
